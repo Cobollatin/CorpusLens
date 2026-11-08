@@ -6,6 +6,42 @@ using System.Text.Json;
 using CorpusLens.Infrastructure.Persistence;
 using Oracle.ManagedDataAccess.Client;
 
+if (args.Length > 0 && args[0] == "ops-check")
+{
+    if (args.Length < 3 || args[1] != "--api-health" || !Uri.TryCreate(args[2], UriKind.Absolute, out var healthUri)
+        || healthUri.Scheme is not ("http" or "https"))
+        throw new ArgumentException("Use ops-check --api-health <URL> [--adb-used-bytes <bytes>] [--ledger <path>].");
+    long? storageBytes = null;
+    string? ledgerPath = null;
+    for (var i = 3; i < args.Length; i += 2)
+    {
+        if (i + 1 >= args.Length) throw new ArgumentException("Missing ops-check option value.");
+        if (args[i] == "--adb-used-bytes" && long.TryParse(args[i + 1], out var bytes) && bytes >= 0) storageBytes = bytes;
+        else if (args[i] == "--ledger") ledgerPath = args[i + 1];
+        else throw new ArgumentException($"Invalid ops-check option: {args[i]}.");
+    }
+    ledgerPath ??= Path.Combine(NwtEpubCorpusAdapter.FindRepositoryRoot(), "data", "spend", "openai-queries.json");
+    using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+    var api = await OperationsMonitoring.ProbeApiAsync(client, healthUri, CancellationToken.None);
+    var database = new OpsProbe(null, null);
+    if (Environment.GetEnvironmentVariable("CORPUSLENS_ALLOW_ORACLE_CONNECT") == "yes")
+    {
+        try
+        {
+            var options = OracleDatabaseOptions.FromEnvironment();
+            database = await OperationsMonitoring.ProbeDatabaseAsync(() => new OracleConnection(options.ConnectionString), CancellationToken.None);
+        }
+        catch (InvalidOperationException) { database = new OpsProbe(null, null); }
+    }
+    var guard = new OpenAiSpendGuard { LedgerPath = ledgerPath };
+    (decimal DailyUsd, decimal MonthlyUsd)? spend;
+    try { spend = guard.ReadUsage(DateTimeOffset.UtcNow); }
+    catch (InvalidDataException) { spend = null; }
+    var report = OperationsMonitoring.Evaluate(DateTimeOffset.UtcNow, api, database, storageBytes, spend, guard.DailyCap, guard.MonthlyCap);
+    Console.WriteLine(JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+    return;
+}
+
 if (args.Length > 0 && args[0] is "schema-migrate" or "revision-stage" or "revision-activate")
 {
     if (Environment.GetEnvironmentVariable("CORPUSLENS_ALLOW_ORACLE_CONNECT") != "yes")

@@ -1,0 +1,75 @@
+using System.Data.Common;
+using System.Diagnostics;
+using System.Net.Http.Json;
+
+namespace CorpusLens.Infrastructure;
+
+public sealed record OpsProbe(bool? Up, double? LatencyMs);
+public sealed record OpsWarning(string Code, string Severity, string Message);
+public sealed record OpsReport(DateTimeOffset CheckedAtUtc, OpsProbe Api, OpsProbe Database,
+    long? AdbStorageUsedBytes, long AdbStorageCapBytes, decimal? QueryDailyUsd, decimal DailyCapUsd,
+    decimal? QueryMonthlyUsd, decimal MonthlyCapUsd, IReadOnlyList<OpsWarning> Warnings);
+
+public static class OperationsMonitoring
+{
+    public const long AdbCapBytes = 20_000_000_000L;
+
+    public static OpsReport Evaluate(DateTimeOffset now, OpsProbe api, OpsProbe database,
+        long? storageBytes, (decimal DailyUsd, decimal MonthlyUsd)? spend, decimal dailyCap, decimal monthlyCap)
+    {
+        if (storageBytes < 0 || dailyCap <= 0 || monthlyCap <= 0 ||
+            spend is { DailyUsd: < 0 } or { MonthlyUsd: < 0 })
+            throw new ArgumentOutOfRangeException(nameof(storageBytes), "Metrics and caps must be nonnegative; caps must be positive.");
+        var warnings = new List<OpsWarning>();
+        CheckProbe("api", api);
+        CheckProbe("database", database);
+        CheckRatio("adb_storage", storageBytes, AdbCapBytes);
+        CheckRatio("query_daily_spend", spend?.DailyUsd, dailyCap);
+        CheckRatio("query_monthly_spend", spend?.MonthlyUsd, monthlyCap);
+        return new(now, api, database, storageBytes, AdbCapBytes, spend?.DailyUsd, dailyCap,
+            spend?.MonthlyUsd, monthlyCap, warnings);
+
+        void CheckProbe(string name, OpsProbe probe)
+        {
+            if (probe.Up is null) warnings.Add(new(name + "_unavailable", "warning", "Probe not configured."));
+            else if (probe.Up == false) warnings.Add(new(name + "_down", "critical", "Probe failed."));
+            else if (probe.LatencyMs >= 2000) warnings.Add(new(name + "_slow", "warning", "Latency reached 2000 ms."));
+        }
+        void CheckRatio(string name, decimal? value, decimal cap)
+        {
+            if (value is null) warnings.Add(new(name + "_unavailable", "warning", "Metric unavailable."));
+            else if (value >= cap) warnings.Add(new(name + "_limit", "critical", "Metric reached its cap."));
+            else if (value >= cap * .8m) warnings.Add(new(name + "_high", "warning", "Metric reached 80% of its cap."));
+        }
+    }
+
+    public static async Task<OpsProbe> ProbeApiAsync(HttpClient client, Uri healthUri, CancellationToken token)
+    {
+        var clock = Stopwatch.StartNew();
+        try
+        {
+            using var response = await client.GetAsync(healthUri, token);
+            if (!response.IsSuccessStatusCode) return new(false, clock.Elapsed.TotalMilliseconds);
+            using var json = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonDocument>(cancellationToken: token);
+            return new(json?.RootElement.TryGetProperty("status", out var status) == true && status.GetString() == "ok",
+                clock.Elapsed.TotalMilliseconds);
+        }
+        catch (Exception error) when (error is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or InvalidOperationException)
+        { if (token.IsCancellationRequested) throw; return new(false, clock.Elapsed.TotalMilliseconds); }
+    }
+
+    public static async Task<OpsProbe> ProbeDatabaseAsync(Func<DbConnection> connectionFactory, CancellationToken token)
+    {
+        var clock = Stopwatch.StartNew();
+        try
+        {
+            await using var connection = connectionFactory();
+            await connection.OpenAsync(token);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT 1 FROM DUAL";
+            return new(Convert.ToInt32(await command.ExecuteScalarAsync(token)) == 1, clock.Elapsed.TotalMilliseconds);
+        }
+        catch (Exception error) when (error is DbException or TimeoutException or InvalidOperationException or FormatException)
+        { if (token.IsCancellationRequested) throw; return new(false, clock.Elapsed.TotalMilliseconds); }
+    }
+}
