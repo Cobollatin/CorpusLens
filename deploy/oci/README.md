@@ -87,6 +87,8 @@ It prints one JSON report: API and database probes with latency, ADB storage ver
 Configuration:
 
 - `Corpus__StatePath` sets the directory holding the `openai-queries.json` spend ledger (default `<repo>/data/spend`); `--ledger` overrides the full file path.
+- `OpenAI__Spend__DailyCapUsd` and `OpenAI__Spend__MonthlyCapUsd` are shared by the API spend guard and ops-check; the template defaults are `$0.50` and `$2.00`.
+- `OperationsMonitoring__AdbStorageCapBytes`, `OperationsMonitoring__HighWatermark`, `OperationsMonitoring__SlowProbeMilliseconds`, `OperationsMonitoring__ApiTimeoutSeconds`, and `OperationsMonitoring__DatabaseTimeoutSeconds` configure the storage cap, warning threshold, and probe timeouts.
 - `CORPUSLENS_ALLOW_ORACLE_CONNECT=yes` is the explicit gate for the read-only `SELECT 1 FROM DUAL` database probe; without it no connection is attempted and the database reports unavailable.
 - `--adb-used-bytes` takes the current used-storage reading from the OCI console or CLI for the 20 GB comparison.
 
@@ -94,5 +96,7 @@ Known limits:
 
 - ADB storage is not measured automatically; without `--adb-used-bytes` the metric reports unavailable. Schema segment totals do not measure all ADB storage.
 - The ledger holds query spend reservations made before provider calls, not reconciled OpenAI billing. A missing ledger reports spend unavailable; a malformed ledger fails closed (unavailable, never zero).
-- No scheduling, alerting, or OCI metric collection is built in; run it manually or from your own scheduler. The Compose worker has no spend-ledger volume mounted, so spend reports unavailable there unless `--ledger` points at a mounted path.
-- Probes are read-only with a 10-second HTTP timeout; the check writes nothing to the monitored systems.
+- No live OCI metric reader is enabled: the default storage reader reports unavailable. `--adb-used-bytes` is an explicit local/manual reading; no wallet or OCI SDK is used.
+- The command exits `2` when a critical breach or failed probe is reported, and exits nonzero on configuration, ledger, or probe execution failure. A successful check exits `0`.
+- No scheduling or alerting is enabled. If scheduling is later authorized, use an operator-owned systemd timer or cron entry invoking the command with an explicit `--ledger` path and `--adb-used-bytes`; do not add it to the default Compose startup. The Compose worker has no spend-ledger volume mounted, so spend reports unavailable there unless `--ledger` points at a mounted path.
+- Probes are read-only and use the configured timeouts; the check writes nothing to the monitored systems.

@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.Extensions.Configuration;
 using CorpusLens.Infrastructure;
 
 namespace CorpusLens.UnitTests;
@@ -116,6 +117,34 @@ public class OperationsMonitoringTests
     public void InvalidMetricsAreRejected()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => OperationsMonitoring.Evaluate(Now, new(true, 1), new(true, 1), -1, null, .5m, 2m));
+    }
+
+    [Fact]
+    public async Task StorageReadersAreUnavailableByDefaultAndFakeable()
+    {
+        Assert.Null(await new UnavailableAdbStorageReader().ReadUsedBytesAsync(default));
+        Assert.Equal(123L, await new FixedAdbStorageReader(123).ReadUsedBytesAsync(default));
+    }
+
+    [Fact]
+    public void ConfigurationBindsCapsAndThresholds()
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["OpenAI:Spend:DailyCapUsd"] = "1.25",
+            ["OpenAI:Spend:MonthlyCapUsd"] = "4.50",
+            ["OperationsMonitoring:AdbStorageCapBytes"] = "1000",
+            ["OperationsMonitoring:HighWatermark"] = "0.9",
+            ["OperationsMonitoring:SlowProbeMilliseconds"] = "1500"
+        }).Build();
+        var spend = config.GetSection("OpenAI:Spend").Get<SpendGuardOptions>()!;
+        var monitoring = config.GetSection("OperationsMonitoring").Get<OperationsMonitoringOptions>()!;
+        Assert.Equal(1.25m, spend.DailyCapUsd);
+        Assert.Equal(4.50m, spend.MonthlyCapUsd);
+        var report = OperationsMonitoring.Evaluate(Now, new(true, 1500), new(true, 1), 900, (1.25m, 1m), spend.DailyCapUsd, spend.MonthlyCapUsd, monitoring);
+        Assert.Equal(1000, report.AdbStorageCapBytes);
+        Assert.Contains(report.Warnings, warning => warning.Code == "api_slow");
+        Assert.Contains(report.Warnings, warning => warning.Code == "adb_storage_high");
     }
 
     private sealed class StubHandler(HttpStatusCode status, string body) : HttpMessageHandler

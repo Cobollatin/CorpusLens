@@ -1,6 +1,7 @@
 using System.Data.Common;
 using System.Diagnostics;
 using System.Net.Http.Json;
+using Microsoft.Extensions.Configuration;
 
 namespace CorpusLens.Infrastructure;
 
@@ -9,6 +10,36 @@ public sealed record OpsWarning(string Code, string Severity, string Message);
 public sealed record OpsReport(DateTimeOffset CheckedAtUtc, OpsProbe Api, OpsProbe Database,
     long? AdbStorageUsedBytes, long AdbStorageCapBytes, decimal? QueryDailyUsd, decimal DailyCapUsd,
     decimal? QueryMonthlyUsd, decimal MonthlyCapUsd, IReadOnlyList<OpsWarning> Warnings);
+
+public sealed class OperationsMonitoringOptions
+{
+    public long AdbStorageCapBytes { get; set; } = 20_000_000_000L;
+    public double HighWatermark { get; set; } = .8;
+    public double SlowProbeMilliseconds { get; set; } = 2000;
+    public int ApiTimeoutSeconds { get; set; } = 10;
+    public int DatabaseTimeoutSeconds { get; set; } = 10;
+}
+
+public sealed class SpendGuardOptions
+{
+    public decimal DailyCapUsd { get; set; } = .50m;
+    public decimal MonthlyCapUsd { get; set; } = 2m;
+}
+
+public interface IAdbStorageReader
+{
+    Task<long?> ReadUsedBytesAsync(CancellationToken token);
+}
+
+public sealed class UnavailableAdbStorageReader : IAdbStorageReader
+{
+    public Task<long?> ReadUsedBytesAsync(CancellationToken token) => Task.FromResult<long?>(null);
+}
+
+public sealed class FixedAdbStorageReader(long usedBytes) : IAdbStorageReader
+{
+    public Task<long?> ReadUsedBytesAsync(CancellationToken token) => Task.FromResult<long?>(usedBytes);
+}
 
 public static class OperationsMonitoring
 {
@@ -19,30 +50,36 @@ public static class OperationsMonitoring
 
     public static OpsReport Evaluate(DateTimeOffset now, OpsProbe api, OpsProbe database,
         long? storageBytes, (decimal DailyUsd, decimal MonthlyUsd)? spend, decimal dailyCap, decimal monthlyCap)
+        => Evaluate(now, api, database, storageBytes, spend, dailyCap, monthlyCap, new());
+
+    public static OpsReport Evaluate(DateTimeOffset now, OpsProbe api, OpsProbe database,
+        long? storageBytes, (decimal DailyUsd, decimal MonthlyUsd)? spend, decimal dailyCap, decimal monthlyCap,
+        OperationsMonitoringOptions options)
     {
-        if (storageBytes < 0 || dailyCap <= 0 || monthlyCap <= 0 ||
+        if (storageBytes < 0 || dailyCap <= 0 || monthlyCap <= 0 || options.AdbStorageCapBytes <= 0 ||
+            options.HighWatermark is <= 0 or >= 1 || options.SlowProbeMilliseconds < 0 ||
             spend is { DailyUsd: < 0 } or { MonthlyUsd: < 0 })
             throw new ArgumentOutOfRangeException(nameof(storageBytes), "Metrics and caps must be nonnegative; caps must be positive.");
         var warnings = new List<OpsWarning>();
         CheckProbe("api", api);
         CheckProbe("database", database);
-        CheckRatio("adb_storage", storageBytes, AdbCapBytes);
+        CheckRatio("adb_storage", storageBytes, options.AdbStorageCapBytes);
         CheckRatio("query_daily_spend", spend?.DailyUsd, dailyCap);
         CheckRatio("query_monthly_spend", spend?.MonthlyUsd, monthlyCap);
-        return new(now, api, database, storageBytes, AdbCapBytes, spend?.DailyUsd, dailyCap,
+        return new(now, api, database, storageBytes, options.AdbStorageCapBytes, spend?.DailyUsd, dailyCap,
             spend?.MonthlyUsd, monthlyCap, warnings);
 
         void CheckProbe(string name, OpsProbe probe)
         {
             if (probe.Up is null) warnings.Add(new(name + "_unavailable", "warning", "Probe not configured."));
             else if (probe.Up == false) warnings.Add(new(name + "_down", "critical", "Probe failed."));
-            else if (probe.LatencyMs >= 2000) warnings.Add(new(name + "_slow", "warning", "Latency reached 2000 ms."));
+            else if (probe.LatencyMs >= options.SlowProbeMilliseconds) warnings.Add(new(name + "_slow", "warning", $"Latency reached {options.SlowProbeMilliseconds:0} ms."));
         }
         void CheckRatio(string name, decimal? value, decimal cap)
         {
             if (value is null) warnings.Add(new(name + "_unavailable", "warning", "Metric unavailable."));
             else if (value >= cap) warnings.Add(new(name + "_limit", "critical", "Metric reached its cap."));
-            else if (value >= cap * .8m) warnings.Add(new(name + "_high", "warning", "Metric reached 80% of its cap."));
+            else if (value >= cap * (decimal)options.HighWatermark) warnings.Add(new(name + "_high", "warning", $"Metric reached {options.HighWatermark:P0} of its cap."));
         }
     }
 
