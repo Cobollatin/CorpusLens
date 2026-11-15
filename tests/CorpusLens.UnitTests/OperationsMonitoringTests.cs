@@ -85,6 +85,34 @@ public class OperationsMonitoringTests
     }
 
     [Fact]
+    public void NegativeLedgerValuesFailClosed()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        try
+        {
+            File.WriteAllText(path, "{\"Daily\":{\"2026-11-08\":-1},\"Monthly\":{}}");
+            Assert.Throws<InvalidDataException>(() => new OpenAiSpendGuard { LedgerPath = path }.ReadUsage(Now));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void LedgerPathMatchesApiStatePath()
+    {
+        string NoRepo() => throw new InvalidOperationException("repository root must not be resolved");
+        Assert.Equal(Path.Combine("/app/state", "openai-queries.json"), OperationsMonitoring.ResolveLedgerPath(null, "/app/state", NoRepo));
+        Assert.Equal(Path.Combine("repo", "data", "spend", "openai-queries.json"), OperationsMonitoring.ResolveLedgerPath(null, null, () => "repo"));
+        Assert.Equal("custom.json", OperationsMonitoring.ResolveLedgerPath("custom.json", "/app/state", NoRepo));
+    }
+
+    [Fact]
+    public async Task DatabaseProbeTreatsMalformedConnectionAsDown()
+    {
+        var probe = await OperationsMonitoring.ProbeDatabaseAsync(() => throw new ArgumentException("bad connection string"), default);
+        Assert.False(probe.Up);
+    }
+
+    [Fact]
     public void InvalidMetricsAreRejected()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => OperationsMonitoring.Evaluate(Now, new(true, 1), new(true, 1), -1, null, .5m, 2m));

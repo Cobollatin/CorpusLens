@@ -14,6 +14,9 @@ public static class OperationsMonitoring
 {
     public const long AdbCapBytes = 20_000_000_000L;
 
+    public static string ResolveLedgerPath(string? explicitPath, string? statePath, Func<string> repositoryRoot) =>
+        explicitPath ?? Path.Combine(string.IsNullOrWhiteSpace(statePath) ? Path.Combine(repositoryRoot(), "data", "spend") : statePath, "openai-queries.json");
+
     public static OpsReport Evaluate(DateTimeOffset now, OpsProbe api, OpsProbe database,
         long? storageBytes, (decimal DailyUsd, decimal MonthlyUsd)? spend, decimal dailyCap, decimal monthlyCap)
     {
@@ -69,7 +72,7 @@ public static class OperationsMonitoring
             command.CommandText = "SELECT 1 FROM DUAL";
             return new(Convert.ToInt32(await command.ExecuteScalarAsync(token)) == 1, clock.Elapsed.TotalMilliseconds);
         }
-        catch (Exception error) when (error is DbException or TimeoutException or InvalidOperationException or FormatException)
+        catch (Exception error) when (error is DbException or TimeoutException or InvalidOperationException or FormatException or ArgumentException)
         { if (token.IsCancellationRequested) throw; return new(false, clock.Elapsed.TotalMilliseconds); }
     }
 }

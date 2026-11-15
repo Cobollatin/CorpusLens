@@ -20,7 +20,8 @@ if (args.Length > 0 && args[0] == "ops-check")
         else if (args[i] == "--ledger") ledgerPath = args[i + 1];
         else throw new ArgumentException($"Invalid ops-check option: {args[i]}.");
     }
-    ledgerPath ??= Path.Combine(NwtEpubCorpusAdapter.FindRepositoryRoot(), "data", "spend", "openai-queries.json");
+    ledgerPath = OperationsMonitoring.ResolveLedgerPath(ledgerPath, Environment.GetEnvironmentVariable("Corpus__StatePath"),
+        NwtEpubCorpusAdapter.FindRepositoryRoot);
     using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
     var api = await OperationsMonitoring.ProbeApiAsync(client, healthUri, CancellationToken.None);
     var database = new OpsProbe(null, null);

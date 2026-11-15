@@ -153,6 +153,7 @@ public sealed class OpenAiSpendGuard
                     var ledger = System.Text.Json.JsonSerializer.Deserialize<SpendLedger>(stream)
                         ?? throw new InvalidDataException("Spend ledger is empty.");
                     if (ledger.Daily is null || ledger.Monthly is null) throw new InvalidDataException("Spend ledger is incomplete.");
+                    if (ledger.Daily.Values.Any(v => v < 0) || ledger.Monthly.Values.Any(v => v < 0)) throw new InvalidDataException("Spend ledger has negative values.");
                     return (ledger.Daily.GetValueOrDefault(day), ledger.Monthly.GetValueOrDefault(month));
                 }
                 catch (IOException) when (attempt < 19) { Thread.Sleep(25); }
