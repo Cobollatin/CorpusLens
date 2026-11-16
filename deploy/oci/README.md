@@ -97,6 +97,6 @@ Known limits:
 - ADB storage is not measured automatically; without `--adb-used-bytes` the metric reports unavailable. Schema segment totals do not measure all ADB storage.
 - The ledger holds query spend reservations made before provider calls, not reconciled OpenAI billing. A missing ledger reports spend unavailable; a malformed ledger fails closed (unavailable, never zero).
 - No live OCI metric reader is enabled: the default storage reader reports unavailable. `--adb-used-bytes` is an explicit local/manual reading; no wallet or OCI SDK is used.
-- The command exits `2` when a critical breach or failed probe is reported, and exits nonzero on configuration, ledger, or probe execution failure. A successful check exits `0`.
+- The command exits `2` when a critical breach or failed probe is reported, and exits nonzero on configuration or probe execution failure. A successful check exits `0`.
 - No scheduling or alerting is enabled. If scheduling is later authorized, use an operator-owned systemd timer or cron entry invoking the command with an explicit `--ledger` path and `--adb-used-bytes`; do not add it to the default Compose startup. The Compose worker has no spend-ledger volume mounted, so spend reports unavailable there unless `--ledger` points at a mounted path.
 - Probes are read-only and use the configured timeouts; the check writes nothing to the monitored systems.

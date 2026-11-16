@@ -98,6 +98,29 @@ public class OperationsMonitoringTests
     }
 
     [Fact]
+    public void CorruptLedgerReportsSpendAsUnavailable()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        try
+        {
+            File.WriteAllText(path, "not json");
+            var guard = new OpenAiSpendGuard { LedgerPath = path };
+            (decimal DailyUsd, decimal MonthlyUsd)? spend;
+            try { spend = guard.ReadUsage(Now); }
+            catch (InvalidDataException) { spend = null; }
+
+            var report = OperationsMonitoring.Evaluate(Now, new(true, 100), new(true, 100),
+                OperationsMonitoring.AdbCapBytes / 2, spend, guard.DailyCap, guard.MonthlyCap);
+            Assert.Null(report.QueryDailyUsd);
+            Assert.Null(report.QueryMonthlyUsd);
+            Assert.Contains(report.Warnings, w => w.Code == "query_daily_spend_unavailable" && w.Severity == "warning");
+            Assert.Contains(report.Warnings, w => w.Code == "query_monthly_spend_unavailable" && w.Severity == "warning");
+            Assert.DoesNotContain(report.Warnings, w => w.Severity == "critical");
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void LedgerPathMatchesApiStatePath()
     {
         string NoRepo() => throw new InvalidOperationException("repository root must not be resolved");

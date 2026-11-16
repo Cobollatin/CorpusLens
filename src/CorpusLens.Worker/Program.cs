@@ -48,7 +48,8 @@ if (args.Length > 0 && args[0] == "ops-check")
     storageBytes = await storageReader.ReadUsedBytesAsync(CancellationToken.None);
     var guard = new OpenAiSpendGuard { LedgerPath = ledgerPath, DailyCap = spendOptions.DailyCapUsd, MonthlyCap = spendOptions.MonthlyCapUsd };
     (decimal DailyUsd, decimal MonthlyUsd)? spend;
-    spend = guard.ReadUsage(DateTimeOffset.UtcNow);
+    try { spend = guard.ReadUsage(DateTimeOffset.UtcNow); }
+    catch (InvalidDataException) { spend = null; }
     var report = OperationsMonitoring.Evaluate(DateTimeOffset.UtcNow, api, database, storageBytes, spend, guard.DailyCap, guard.MonthlyCap, monitoring);
     Console.WriteLine(JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
     Environment.ExitCode = report.Warnings.Any(w => w.Severity == "critical") ? 2 : 0;
