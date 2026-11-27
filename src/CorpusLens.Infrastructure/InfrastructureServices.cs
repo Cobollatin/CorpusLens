@@ -18,6 +18,8 @@ public static class InfrastructureServices
     {
         var connection = config.GetConnectionString("Oracle") ?? Environment.GetEnvironmentVariable("CORPUSLENS_ORACLE_CONNECTION_STRING");
         var spendOptions = config.GetSection("OpenAI:Spend").Get<SpendGuardOptions>() ?? new();
+        spendOptions.DailyCapUsd = config.GetValue("OpenAI:DailyCapUsd", spendOptions.DailyCapUsd);
+        spendOptions.MonthlyCapUsd = config.GetValue("OpenAI:MonthlyCapUsd", spendOptions.MonthlyCapUsd);
         services.AddSingleton(spendOptions);
         services.AddSingleton(config.GetSection("OperationsMonitoring").Get<OperationsMonitoringOptions>() ?? new());
         services.AddSingleton<IAdbStorageReader, UnavailableAdbStorageReader>();
