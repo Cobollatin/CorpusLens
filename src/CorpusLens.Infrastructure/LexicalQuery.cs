@@ -8,11 +8,11 @@ public static class LexicalQuery
 {
     private static readonly HashSet<string> English = new(StringComparer.Ordinal)
     {
-        "a", "about", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does", "for", "from", "how", "i", "in", "is", "it", "of", "on", "or", "the", "to", "was", "were", "what", "when", "where", "which", "who", "why", "with"
+        "a", "about", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does", "for", "from", "how", "i", "in", "is", "it", "me", "of", "on", "or", "please", "says", "show", "the", "to", "was", "were", "what", "when", "where", "which", "who", "why", "with"
     };
     private static readonly HashSet<string> Spanish = new(StringComparer.Ordinal)
     {
-        "a", "al", "ante", "como", "con", "de", "del", "el", "en", "es", "esta", "este", "la", "las", "le", "les", "lo", "los", "para", "por", "que", "se", "su", "sus", "un", "una", "y"
+        "a", "al", "ante", "como", "con", "de", "del", "dice", "dime", "el", "en", "es", "esta", "este", "favor", "la", "las", "le", "les", "lo", "los", "mostrarme", "para", "podrias", "por", "que", "se", "su", "sus", "un", "una", "y"
     };
 
     public static string[] Terms(string query, string language)

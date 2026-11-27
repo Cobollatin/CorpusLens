@@ -13,17 +13,20 @@ public sealed class CitationQueryParser
     private static readonly string[][] Names = [
         ["genesis", "gen", "génesis"], ["exodus", "ex", "éxodo", "exodo"], ["leviticus", "lev", "levítico"], ["numbers", "num", "números"], ["deuteronomy", "deut", "deuteronomio"],
         ["joshua", "jos", "josué"], ["judges", "judg", "jueces"], ["ruth", "rut"], ["1 samuel"], ["2 samuel"], ["1 kings", "1 reyes"], ["2 kings", "2 reyes"], ["1 chronicles"], ["2 chronicles"], ["ezra"], ["nehemiah"], ["esther"], ["job"], ["psalms", "psalm", "ps", "salmos", "salmo", "sal"], ["proverbs", "proverbios", "prov"], ["ecclesiastes", "eclesiastés"], ["song of solomon", "cantar de los cantares"], ["isaiah", "isaías", "isa"], ["jeremiah", "jeremías"], ["lamentations"], ["ezekiel", "ezequiel"], ["daniel"], ["hosea", "oseas"], ["joel"], ["amos", "amós"], ["obadiah", "abdías"], ["jonah", "jonás"], ["micah", "miqueas"], ["nahum", "nahúm"], ["habakkuk", "habacuc"], ["zephaniah", "sofonías"], ["haggai", "ageo"], ["zechariah", "zacarías"], ["malachi", "malaquías"],
-        ["matthew", "matt", "mt", "mateo"], ["mark", "marcos"], ["luke", "lucas"], ["john", "jn", "juan"], ["acts", "hechos"], ["romans", "rom", "romanos"], ["1 corinthians", "1 corintios"], ["2 corinthians", "2 corintios"], ["galatians", "gálatas"], ["ephesians", "efesios"], ["philippians", "filipenses"], ["colossians", "colosenses"], ["1 thessalonians"], ["2 thessalonians"], ["1 timothy"], ["2 timothy"], ["titus", "tito"], ["philemon", "filemón"], ["hebrews", "hebreos"], ["james", "santiago"], ["1 peter", "1 pedro"], ["2 peter", "2 pedro"], ["1 john", "1 juan"], ["2 john", "2 juan"], ["3 john", "3 juan"], ["jude", "judas"], ["revelation", "apocalipsis"] ];
+        ["matthew", "matt", "mt", "mateo"], ["mark", "marcos"], ["luke", "lucas"], ["john", "jn", "juan"], ["acts", "hechos"], ["romans", "rom", "romanos"], ["1 corinthians", "1 corintios"], ["2 corinthians", "2 corintios"], ["galatians", "gálatas"], ["ephesians", "efesios"], ["philippians", "filipenses"], ["colossians", "colosenses"], ["1 thessalonians"], ["2 thessalonians"], ["1 timothy"], ["2 timothy"], ["titus", "tito"], ["philemon", "filemón"], ["hebrews", "hebreos"], ["james", "santiago"], ["1 peter", "1 pedro"], ["2 peter", "2 pedro"], ["1 john", "1 juan"], ["2 john", "2 juan"], ["3 john", "3 juan"], ["jude", "judas"], ["revelation", "revelación", "rev", "apocalipsis", "apoc"] ];
     private static readonly Dictionary<string, (int Book, string Name)> Books = Names.SelectMany((names, index) => names.Select(name => new KeyValuePair<string, (int, string)>(Fold(name), (index + 1, names[0])))).GroupBy(x => x.Key).ToDictionary(x => x.Key, x => x.First().Value);
     private static string Fold(string value) => new string(value.Normalize(System.Text.NormalizationForm.FormD).Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray()).ToLowerInvariant().Trim().TrimEnd('.');
     public Citation? Parse(string query)
     {
-        var match = Regex.Match(query.Trim(), @"^(?<book>(?:[1-3]\s*)?[\p{L}. ]+?)\s+(?<chapter>\d{1,3})\s*:\s*(?<start>\d{1,3})(?:\s*[-–]\s*(?<end>\d{1,3}))?$", RegexOptions.CultureInvariant);
-        if (!match.Success || !Books.TryGetValue(Fold(match.Groups["book"].Value), out var book)) return null;
-        var chapter = int.Parse(match.Groups["chapter"].Value); var start = int.Parse(match.Groups["start"].Value);
-        var end = match.Groups["end"].Success ? int.Parse(match.Groups["end"].Value) : start;
-        if (chapter < 1 || start < 1 || end < start || end - start > 100) return null;
-        return new Citation(book.Book, chapter, start, end, book.Name);
+        foreach (Match match in Regex.Matches(query, @"(?=\b(?<book>(?:[1-3]\s*)?[\p{L}. ]+?)\s+(?<chapter>\d{1,3})\s*:\s*(?<start>\d{1,3})(?:\s*[-–]\s*(?<end>\d{1,3}))?(?![\p{L}\p{N}–-]))", RegexOptions.CultureInvariant))
+        {
+            if (!Books.TryGetValue(Fold(match.Groups["book"].Value), out var book)) continue;
+            var chapter = int.Parse(match.Groups["chapter"].Value); var start = int.Parse(match.Groups["start"].Value);
+            var end = match.Groups["end"].Success ? int.Parse(match.Groups["end"].Value) : start;
+            if (chapter < 1 || start < 1 || end < start || end - start > 100) return null;
+            return new Citation(book.Book, chapter, start, end, book.Name);
+        }
+        return null;
     }
 }
 
