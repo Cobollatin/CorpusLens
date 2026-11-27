@@ -141,7 +141,7 @@ public class Phase4Tests
     }
     [Fact] public async Task ApiEndpoints()
     {
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:Oracle", "").ConfigureServices(services =>
         {
             services.RemoveAll<ISearchCorpus>(); services.AddSingleton<ISearchCorpus, FakeCorpus>();
         }));

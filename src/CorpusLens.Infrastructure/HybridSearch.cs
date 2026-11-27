@@ -133,35 +133,56 @@ public sealed class OpenAiQueryEmbedder(OpenAiEmbeddingClient client) : IQueryEm
 }
 public sealed class OpenAiSpendGuard
 {
-    private readonly object _gate = new();
+    // One gate per ledger file so separate guard instances in the same process serialize without spinning;
+    // the exclusive ".lock" file serializes other processes (API replicas, worker, CLI).
+    private static readonly ConcurrentDictionary<string, object> PathGates = new(StringComparer.OrdinalIgnoreCase);
+    private readonly object _memoryGate = new();
     private readonly Dictionary<string, decimal> _daily = [], _monthly = [];
     public decimal DailyCap { get; init; } = .50m;
     public decimal MonthlyCap { get; init; } = 2m;
     public string? LedgerPath { get; init; }
+    public TimeSpan LockTimeout { get; init; } = TimeSpan.FromSeconds(2);
+    /// <summary>Atomically reserves spend. Returns false when a cap would be exceeded or the ledger lock cannot be acquired.
+    /// Throws <see cref="InvalidDataException"/> when the ledger is corrupt (fail closed).</summary>
     public bool TryReserve(decimal estimatedUsd, DateTimeOffset now)
     {
-        var day = now.UtcDateTime.ToString("yyyy-MM-dd"); var month = now.UtcDateTime.ToString("yyyy-MM");
-        lock (_gate)
+        if (estimatedUsd < 0) throw new ArgumentOutOfRangeException(nameof(estimatedUsd));
+        var day = now.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var month = now.UtcDateTime.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        if (LedgerPath is null) lock (_memoryGate) return Reserve(_daily, _monthly, day, month, estimatedUsd);
+        var path = Path.GetFullPath(LedgerPath);
+        lock (PathGates.GetOrAdd(path, _ => new object()))
         {
-            if (LedgerPath is null) return Reserve(_daily, _monthly, day, month, estimatedUsd);
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(LedgerPath))!);
-            for (var attempt = 0; attempt < 20; attempt++)
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            using var fileLock = AcquireFileLock(path + ".lock");
+            if (fileLock is null) return false;
+            SpendLedger ledger;
+            try { ledger = File.Exists(path) && new FileInfo(path).Length > 0 ? System.Text.Json.JsonSerializer.Deserialize<SpendLedger>(File.ReadAllBytes(path)) ?? new([], []) : new([], []); }
+            catch (System.Text.Json.JsonException) { throw new InvalidDataException("Spend ledger is corrupt; provider access denied."); }
+            if (ledger.Daily is null || ledger.Monthly is null) throw new InvalidDataException("Spend ledger is corrupt; provider access denied.");
+            if (!Reserve(ledger.Daily, ledger.Monthly, day, month, estimatedUsd)) return false;
+            var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
             {
-                try
+                using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
-                    using var stream = new FileStream(LedgerPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-                    SpendLedger ledger;
-                    try { ledger = stream.Length == 0 ? new([], []) : System.Text.Json.JsonSerializer.Deserialize<SpendLedger>(stream) ?? new([], []); }
-                    catch (System.Text.Json.JsonException) { throw new InvalidDataException("Spend ledger is corrupt; provider access denied."); }
-                    if (!Reserve(ledger.Daily, ledger.Monthly, day, month, estimatedUsd)) return false;
-                    stream.SetLength(0); stream.Position = 0;
                     System.Text.Json.JsonSerializer.Serialize(stream, ledger);
                     stream.Flush(true);
-                    return true;
                 }
-                catch (IOException) when (attempt < 19) { Thread.Sleep(25); }
+                File.Move(temp, path, overwrite: true); // atomic replace: a crash never leaves a half-written ledger
             }
-            return false;
+            finally { if (File.Exists(temp)) File.Delete(temp); }
+            return true;
+        }
+    }
+    private FileStream? AcquireFileLock(string lockPath)
+    {
+        var deadline = DateTime.UtcNow + LockTimeout;
+        while (true)
+        {
+            try { return new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+            catch (IOException) when (DateTime.UtcNow < deadline) { Thread.Sleep(15); }
+            catch (IOException) { return null; }
         }
     }
     private bool Reserve(Dictionary<string, decimal> daily, Dictionary<string, decimal> monthly, string day, string month, decimal usd)
@@ -178,22 +199,32 @@ public sealed class CachedQueryEmbeddingService(QueryNormalizer normalizer, Quer
     {
         var key = normalizer.CacheKey(query, language);
         if (memory.TryGet(key, out var l1)) return new(l1, "L1 hit", false);
-        var l2 = await database.GetAsync(key, token);
+        float[]? l2 = null;
+        try { l2 = await database.GetAsync(key, token); }
+        catch (Exception) when (!token.IsCancellationRequested) { /* L2 outage: treat as a miss */ }
         if (l2 is not null) { memory.Put(key, l2); return new(l2, "L2 hit", false); }
         if (!config.GetValue("OpenAI:EnableLiveEmbeddings", false) || string.IsNullOrWhiteSpace(config["OpenAI:ApiKey"] ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY"))) return new(null, "embeddings unavailable", true);
         var estimate = Math.Max(1, query.Length) * .13m / 1_000_000m;
         bool reserved;
         try { reserved = guard.TryReserve(estimate, DateTimeOffset.UtcNow); }
-        catch (IOException) { reserved = false; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { reserved = false; }
         if (!reserved) return new(null, "spend guard reached", true);
-        try
+        float[] vector;
+        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(token))
         {
-            var vector = await embedder.EmbedAsync(query, token);
-            if (vector.Length != 1024 || vector.Any(v => !float.IsFinite(v))) throw new InvalidDataException("Invalid query embedding.");
-            memory.Put(key, vector); await database.PutAsync(key, language, vector, token);
-            return new(vector, "cache miss", false);
+            timeout.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(config.GetValue("OpenAI:TimeoutSeconds", 8), 1, 60)));
+            try
+            {
+                vector = await embedder.EmbedAsync(query, timeout.Token);
+                if (vector is null || vector.Length != 1024 || vector.Any(v => !float.IsFinite(v))) throw new InvalidDataException("Invalid query embedding.");
+            }
+            // Provider 5xx, network failure, timeout or bad payload: degrade to lexical rather than failing the request.
+            catch (Exception) when (!token.IsCancellationRequested) { return new(null, "embeddings unavailable", true); }
         }
-        catch (Exception) when (!token.IsCancellationRequested) { return new(null, "embeddings unavailable", true); }
+        memory.Put(key, vector);
+        try { await database.PutAsync(key, language, vector, token); }
+        catch (Exception) when (!token.IsCancellationRequested) { /* L2 write is best effort; the vector is still usable */ }
+        return new(vector, "cache miss", false);
     }
 }
 

@@ -16,6 +16,9 @@ services:
       CORPUSLENS_REPOSITORY_ROOT: /app
       Cors__AllowedOrigins__0: ${VERCEL_ORIGIN:?Set exact Vercel origin}
       Cors__AllowedOrigins__1: https://corpuslens.vercel.app
+      # api is only reachable through Caddy on the compose network; trust its X-Forwarded-For (one hop).
+      ForwardedHeaders__KnownNetworks__0: 172.16.0.0/12
+      ForwardedHeaders__KnownNetworks__1: 192.168.0.0/16
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OpenAI__EnableLiveEmbeddings: "true"
     volumes:
