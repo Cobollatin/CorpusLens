@@ -5,7 +5,7 @@ Read this before exploring. Targeted lookups: `rg -n <symbol>` and line-range re
 ## Solution layout
 
 - `CorpusLens.sln` — .NET 8 solution: Core, Infrastructure, Api, Worker, UnitTests.
-- `src/CorpusLens.Core/` — domain model: verse/chunk identity (`BBCCCVVV`), chunking pipeline, coverage auditor, snapshot serializer, `NwtEpubCorpusAdapter` (JW CDN discovery + EPUB parse).
+- `src/CorpusLens.Core/` — domain model: verse/chunk identity (`BBCCCVVV`), chunking pipeline, coverage auditor, snapshot serializer, `NwtEpubCorpusAdapter` (JW CDN discovery + EPUB parse), `PassageRanking` (deterministic RRF ordering and optional adjacent merge).
 - `src/CorpusLens.Infrastructure/` — Oracle persistence (`Persistence/OracleCorpusRepository`, `OracleSchemaRunner` with embedded `001_schema.sql`, `002_text.sql`, `003_hnsw.sql`, `003_ivf_fallback.sql`), `HybridSearch.cs` (Oracle Text + vector fusion, `OpenAiSpendGuard` caps $0.50/$2.00), `OperationsMonitoring.cs` (ops-check probes/evaluator), `OpenAiBatchEmbeddingService`, `BatchJsonlBuilder`, `BatchOutputImporter`, `RevisionSwitchoverService`.
 - `src/CorpusLens.Api/` — ASP.NET Core endpoints: health, corpora, citation, chapter browsing, lexical/hybrid search. Snapshot-only mode when no Oracle connection.
 - `src/CorpusLens.Worker/` — CLI + hosted services. Commands (`Program.cs`): `snapshot`, `schema-migrate [--ivf]`, `revision-stage`/`revision-activate --lang E|S`, `batch-export`/`batch-submit`/`batch-status`/`batch-cancel`/`batch-import --lang E|S`, `direct-backfill --lang E|S` (`DirectBackfill.cs`, $5 hard cap), `phase6-verify`, `phase6-index`, `phase6-array-probe`, `ops-check`. Default host: `IngestionWorker`, `BatchPollingWorker`, `CoverageGateWorker` (keep-alive).

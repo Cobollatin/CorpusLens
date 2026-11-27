@@ -46,7 +46,7 @@ public static class InfrastructureServices
         services.AddSingleton<CitationQueryParser>();
         services.AddSingleton<PassageDeduplicator>();
         services.AddSingleton<IReranker, NoOpReranker>();
-        services.AddSingleton(new HybridSearchOptions(config.GetValue("Search:VectorWeight", .8), config.GetValue("Search:LexicalWeight", .2), config.GetValue("Search:LayerBoost", .05), config.GetValue("Search:RrfK", 60), config.GetValue("Search:CorroborationBoost", .04)));
+        services.AddSingleton(new HybridSearchOptions(config.GetValue("Search:VectorWeight", .8), config.GetValue("Search:LexicalWeight", .2), config.GetValue("Search:LayerBoost", .05), config.GetValue("Search:RrfK", 60), config.GetValue("Search:CorroborationBoost", .04), config.GetValue("Search:AdjacentMergeGap", -1)));
         services.AddSingleton(sp => new OpenAiSpendGuard
         {
             DailyCap = sp.GetRequiredService<SpendGuardOptions>().DailyCapUsd,

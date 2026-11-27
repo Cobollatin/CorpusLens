@@ -272,7 +272,7 @@ public sealed class HybridSearchService(ISearchCorpus corpus, QueryNormalizer no
         {
             var verseMap = corpus.Verses.Where(k => k.Key.StartsWith(selectedLanguage + ":")).ToDictionary(k => k.Key[2..], v => v.Value);
             return deduplicator.Build(reranked.Where(c => c.Language == selectedLanguage).ToArray(), verseMap, corpus.Pericopes, selectedLanguage, options, citation, Math.Clamp(request.Limit, 1, 50));
-        }).OrderByDescending(r => r.Score).Take(Math.Clamp(request.Limit, 1, 50)).ToArray();
+        }).Order(PassageRanking.Comparer).Take(Math.Clamp(request.Limit, 1, 50)).ToArray();
         return new(results, citation, embedding.Degraded, embedding.CacheState, corpus.CoverageStatus, mode);
     }
 }

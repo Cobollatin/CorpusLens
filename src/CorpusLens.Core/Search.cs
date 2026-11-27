@@ -34,7 +34,7 @@ public sealed record SearchCandidate(string ChunkId, string Layer, IReadOnlyList
 public sealed record PassageVerse(string Id, int Number, string Text, bool IsPrimaryHighlight, string? JwLink, string? WolLink);
 public sealed record SearchResult(string Reference, string BookName, int Chapter, string? Section, double Score, double DenseRrf, double LexicalRrf, IReadOnlyList<string> Layers, IReadOnlyList<PassageVerse> Verses);
 public sealed record SearchResponse(IReadOnlyList<SearchResult> Results, Citation? Citation, bool DegradedToLexicalOnly, string CacheState, string CoverageStatus, string Mode);
-public sealed record HybridSearchOptions(double VectorWeight = 0.8, double LexicalWeight = 0.2, double LayerBoost = 0.05, int RrfK = 60, double CorroborationBoost = 0.04);
+public sealed record HybridSearchOptions(double VectorWeight = 0.8, double LexicalWeight = 0.2, double LayerBoost = 0.05, int RrfK = 60, double CorroborationBoost = 0.04, int AdjacentMergeGap = -1);
 
 public static class ReciprocalRankFusion
 {
@@ -61,21 +61,24 @@ public sealed class PassageDeduplicator
     public IReadOnlyList<SearchResult> Build(IReadOnlyList<SearchCandidate> candidates, IReadOnlyDictionary<string, Verse> verses, IReadOnlyList<Pericope> pericopes, string language, HybridSearchOptions options, Citation? citation, int limit)
     {
         var groups = new List<List<SearchCandidate>>();
-        foreach (var hit in candidates.OrderByDescending(c => ReciprocalRankFusion.Score(c, options).Total))
+        // Tie-break on chunk id so equal fused scores group deterministically regardless of retrieval order.
+        foreach (var hit in candidates.OrderByDescending(c => ReciprocalRankFusion.Score(c, options).Total).ThenBy(c => c.ChunkId, StringComparer.Ordinal))
         {
             var ids = hit.VerseIds.Where(verses.ContainsKey).ToArray();
             if (ids.Length == 0) continue;
-            var matching = groups.Where(g => g.Any(other => other.VerseIds.Intersect(ids).Any()) && verses[g[0].VerseIds.First()].Book == verses[ids[0]].Book && verses[g[0].VerseIds.First()].Chapter == verses[ids[0]].Chapter).ToList();
+            var anchor = verses[ids[0]];
+            // Compare chapters via the group's first resolvable verse; a chunk id missing from the map must not throw.
+            var matching = groups.Where(g => g.Any(other => other.VerseIds.Intersect(ids).Any()) && g.SelectMany(c => c.VerseIds).First(verses.ContainsKey) is var head && verses[head].Book == anchor.Book && verses[head].Chapter == anchor.Chapter).ToList();
             var target = matching.FirstOrDefault() ?? new List<SearchCandidate>();
             if (matching.Count == 0) groups.Add(target);
             foreach (var extra in matching.Skip(1)) { target.AddRange(extra); groups.Remove(extra); }
             target.Add(hit);
         }
-        return groups.Select(group =>
+        var built = groups.Select(group =>
         {
             var all = group.SelectMany(g => g.VerseIds).Where(verses.ContainsKey).Distinct().Order().ToArray();
             var strongest = group.Where(g => g.Layer != "PericopeSection").DefaultIfEmpty(group[0])
-                .OrderByDescending(g => ReciprocalRankFusion.Score(g, options).Total).First();
+                .OrderByDescending(g => ReciprocalRankFusion.Score(g, options).Total).ThenBy(g => g.ChunkId, StringComparer.Ordinal).First();
             var focus = strongest.VerseIds.Where(verses.ContainsKey).Select(id => verses[id].Number).Order().ToArray();
             var center = focus[focus.Length / 2];
             var sectionChunk = group.Where(g => g.Layer == "PericopeSection" && g.VerseIds.Any(id => verses.TryGetValue(id, out var v) && v.Number == center))
@@ -106,6 +109,7 @@ public sealed class PassageDeduplicator
             var layers = group.Select(g => g.Layer).Distinct().ToArray();
             var corroboration = layers.Count(l => l != "PericopeSection") >= 2 ? options.CorroborationBoost : 0;
             return new SearchResult(reference, first.BookName, first.Chapter, section, scores.Max(s => s.Total) * (1 + corroboration) + boost, scores.Max(s => s.Dense), scores.Max(s => s.Lexical), layers, passage);
-        }).OrderByDescending(r => r.Score).Take(limit).ToArray();
+        });
+        return PassageRanking.MergeAdjacent(PassageRanking.Order(built), options.AdjacentMergeGap).Take(limit).ToArray();
     }
 }
