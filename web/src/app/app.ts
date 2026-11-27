@@ -95,6 +95,11 @@ export const copy: Record<'E' | 'S', AppCopy> = {
   }
 };
 
+/** Strict locale routing: only `/es` or `/es/...` selects Spanish; everything else (incl. `/escape`) is English. */
+export function languageFromPath(pathname: string): 'E' | 'S' {
+  return /^\/es(\/|$)/i.test(pathname) ? 'S' : 'E';
+}
+
 @Component({
   selector: 'app-root',
   imports: [CommonModule, FormsModule],
@@ -104,7 +109,11 @@ export const copy: Record<'E' | 'S', AppCopy> = {
 export class App {
   private readonly http = inject(HttpClient);
   readonly api = (globalThis as any).CORPUSLENS_API_BASE_URL || '/api/v1';
-  language: 'E' | 'S' = typeof location !== 'undefined' && location.pathname.startsWith('/es') ? 'S' : 'E';
+  language: 'E' | 'S' = languageFromPath(typeof location !== 'undefined' ? location.pathname : '/');
+
+  constructor() {
+    if (typeof document !== 'undefined') document.documentElement.lang = this.language === 'S' ? 'es' : 'en';
+  }
 
   get t(): AppCopy {
     return copy[this.language];
@@ -182,7 +191,8 @@ export class App {
         } else if (error?.status === 0 || error?.status === 504 || error?.name === 'TimeoutError') {
           this.error = this.t.networkError;
         } else {
-          this.error = error?.error?.error || this.t.error;
+          // Server messages are English-only; never leak them into the Spanish UI.
+          this.error = (this.language === 'E' && error?.error?.error) || this.t.error;
         }
         this.loading = false;
       }

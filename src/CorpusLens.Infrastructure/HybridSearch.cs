@@ -143,7 +143,8 @@ public sealed class OpenAiSpendGuard
     public string? LedgerPath { get; init; }
     public (decimal DailyUsd, decimal MonthlyUsd)? ReadUsage(DateTimeOffset now)
     {
-        var day = now.UtcDateTime.ToString("yyyy-MM-dd"); var month = now.UtcDateTime.ToString("yyyy-MM");
+        var day = now.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var month = now.UtcDateTime.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
         if (LedgerPath is null)
         {
             lock (_memoryGate) return (_daily.GetValueOrDefault(day), _monthly.GetValueOrDefault(month));
@@ -181,7 +182,9 @@ public sealed class OpenAiSpendGuard
             SpendLedger ledger;
             try { ledger = File.Exists(path) && new FileInfo(path).Length > 0 ? System.Text.Json.JsonSerializer.Deserialize<SpendLedger>(File.ReadAllBytes(path)) ?? new([], []) : new([], []); }
             catch (System.Text.Json.JsonException) { throw new InvalidDataException("Spend ledger is corrupt; provider access denied."); }
-            if (ledger.Daily is null || ledger.Monthly is null) throw new InvalidDataException("Spend ledger is corrupt; provider access denied.");
+            if (ledger.Daily is null || ledger.Monthly is null
+                || ledger.Daily.Values.Any(v => v < 0) || ledger.Monthly.Values.Any(v => v < 0))
+                throw new InvalidDataException("Spend ledger is corrupt; provider access denied.");
             if (!Reserve(ledger.Daily, ledger.Monthly, day, month, estimatedUsd)) return false;
             var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try

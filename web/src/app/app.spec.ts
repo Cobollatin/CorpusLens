@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { App, copy } from './app';
+import { App, copy, languageFromPath } from './app';
 
 describe('App Component', () => {
   let fixture: ComponentFixture<App>;
@@ -305,6 +305,27 @@ describe('App Component', () => {
       fixture.detectChanges();
 
       expect(component.error).toBe('Query syntax invalid.');
+    });
+
+    it('should not leak English server messages into the Spanish UI', () => {
+      component.language = 'S';
+      component.query = 'consulta';
+      component.search();
+
+      const req = httpTesting.expectOne(`${component.api}/search`);
+      req.flush({ error: 'Query syntax invalid.' }, { status: 400, statusText: 'Bad Request' });
+
+      expect(component.error).toBe(copy.S.error);
+    });
+
+    it('should only select Spanish for /es or /es/ paths', () => {
+      expect(languageFromPath('/es')).toBe('S');
+      expect(languageFromPath('/es/')).toBe('S');
+      expect(languageFromPath('/es/search')).toBe('S');
+      expect(languageFromPath('/en')).toBe('E');
+      expect(languageFromPath('/')).toBe('E');
+      expect(languageFromPath('/escape')).toBe('E');
+      expect(languageFromPath('/estonia/es')).toBe('E');
     });
   });
 

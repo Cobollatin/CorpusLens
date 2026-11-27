@@ -339,6 +339,17 @@ public class ApiHardeningTests : IDisposable
     }
 
     [Fact]
+    public void SpendGuardFailsClosedOnNegativeLedgerValues()
+    {
+        Directory.CreateDirectory(_stateDir);
+        var ledger = Path.Combine(_stateDir, "negative.json");
+        File.WriteAllText(ledger, """{"Daily":{"2026-11-27":-100},"Monthly":{"2026-11":0}}""");
+        var now = new DateTimeOffset(2026, 11, 27, 12, 0, 0, TimeSpan.Zero);
+        Assert.Throws<InvalidDataException>(() => new OpenAiSpendGuard { LedgerPath = ledger }.TryReserve(.01m, now));
+        Assert.Contains("-100", File.ReadAllText(ledger)); // ledger left untouched
+    }
+
+    [Fact]
     public void SpendGuardDeniesWhenLedgerLockedByAnotherProcess()
     {
         Directory.CreateDirectory(_stateDir);
