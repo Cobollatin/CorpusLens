@@ -138,6 +138,30 @@ public sealed class OpenAiSpendGuard
     public decimal DailyCap { get; init; } = .50m;
     public decimal MonthlyCap { get; init; } = 2m;
     public string? LedgerPath { get; init; }
+    public (decimal DailyUsd, decimal MonthlyUsd)? ReadUsage(DateTimeOffset now)
+    {
+        var day = now.UtcDateTime.ToString("yyyy-MM-dd"); var month = now.UtcDateTime.ToString("yyyy-MM");
+        lock (_gate)
+        {
+            if (LedgerPath is null) return (_daily.GetValueOrDefault(day), _monthly.GetValueOrDefault(month));
+            if (!File.Exists(LedgerPath)) return null;
+            for (var attempt = 0; attempt < 20; attempt++)
+            {
+                try
+                {
+                    using var stream = new FileStream(LedgerPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                    var ledger = System.Text.Json.JsonSerializer.Deserialize<SpendLedger>(stream)
+                        ?? throw new InvalidDataException("Spend ledger is empty.");
+                    if (ledger.Daily is null || ledger.Monthly is null) throw new InvalidDataException("Spend ledger is incomplete.");
+                    if (ledger.Daily.Values.Any(v => v < 0) || ledger.Monthly.Values.Any(v => v < 0)) throw new InvalidDataException("Spend ledger has negative values.");
+                    return (ledger.Daily.GetValueOrDefault(day), ledger.Monthly.GetValueOrDefault(month));
+                }
+                catch (IOException) when (attempt < 19) { Thread.Sleep(25); }
+                catch (System.Text.Json.JsonException error) { throw new InvalidDataException("Spend ledger is corrupt.", error); }
+            }
+            return null;
+        }
+    }
     public bool TryReserve(decimal estimatedUsd, DateTimeOffset now)
     {
         var day = now.UtcDateTime.ToString("yyyy-MM-dd"); var month = now.UtcDateTime.ToString("yyyy-MM");

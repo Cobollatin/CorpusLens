@@ -142,6 +142,8 @@ Earlier drafts considered self-hosted PostgreSQL/pgvector, local BGE-M3/E5 embed
 - [ ] Build the Angular UI with verse links and a Phase 6 semantic-search notice. Configure the Vercel API URL at build time.
 - [ ] Reconcile OCI A1 allowance; deploy API/worker behind Caddy with the wallet outside the repo, exact-origin CORS, Vercel DNS/domain/SPA, and `api.<domain>` TLS. Keep daily ADB SQL keep-alive and operational monitoring.
 
+Local monitoring: `dotnet run --project src/CorpusLens.Worker -- ops-check --api-health <health-url> [--adb-used-bytes <OCI-used-bytes>] [--ledger <query-ledger-path>]` prints a JSON report with threshold warnings. The Oracle `SELECT 1 FROM DUAL` probe runs only with the existing `CORPUSLENS_ALLOW_ORACLE_CONNECT=yes` gate and configured wallet/connection. Supply a current OCI ADB used-storage reading for the 20 GB comparison; schema segment totals do not measure all ADB storage. Missing storage, spend ledger, or Oracle access is reported as unavailable. The ledger holds query spend reservations, not reconciled OpenAI billing. A production schedule, OCI metric collection, and runtime configuration remain separate.
+
 ### Phase 6 — OpenAI text-embedding-3-large Batch Backfill & Vector Activation
 
 - [ ] Run `batch-export` for each audited language, then `batch-submit`, `batch-status`, and `batch-import`; reconcile every chunk and provider result before `switchover` to vector-enabled search.
