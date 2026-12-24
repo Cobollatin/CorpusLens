@@ -223,4 +223,92 @@ public sealed class SearchCitationQualityTests : IDisposable
         };
         await Assert.ThrowsAsync<InvalidDataException>(() => WriteCorpusAsync(invalid));
     }
+
+    [Theory]
+    [InlineData("E", "Amber, 7! \U00010400\U00010401", "amber", "7", "\U00010428\U00010429")]
+    [InlineData("S", "Sen\u0303al, 8! \U00010400\U00010401", "senal", "8", "\U00010428\U00010429")]
+    public async Task UnicodeLexicalIndexAndQueryUseTheSameTerms(string lang, string text, string word, string digit, string supplementary)
+    {
+        Assert.Equal([word, digit, supplementary], LexicalQuery.Terms(text, lang));
+        Assert.Equal([word, digit, supplementary], LocalSnapshotSearchCorpus.Tokenize(text));
+        var corpus = await WriteCorpusAsync(lang == "E" ? Snapshot(lang, text) : Snapshot("E", "other invented"),
+            lang == "S" ? Snapshot(lang, text) : null);
+        Assert.NotEmpty(corpus.Retrieve(digit, lang, null, null, "Lexical"));
+        Assert.NotEmpty(corpus.Retrieve(supplementary, lang, null, null, "Lexical"));
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 3)]
+    public async Task ChunkOffsetsCannotSplitSupplementaryScalars(int start, int end)
+    {
+        var snapshot = Snapshot("E", "x\U00010400y sample");
+        var chunk = snapshot.Chunks[0];
+        var span = snapshot.Spans[0];
+        var damaged = chunk with
+        {
+            Segments = [chunk.Segments[0] with { Start = start, End = end }],
+            EmbeddingInput = span.Text[start..end],
+            InputSha256 = Hashes.Sha256(span.Text[start..end])
+        };
+        var chunks = snapshot.Chunks.Append(damaged with
+        {
+            Id = "fixture-invalid-offset",
+            Segments = [damaged.Segments[0] with { ChunkId = "fixture-invalid-offset" }]
+        }).ToArray();
+        Assert.False(new CoverageAuditor().Audit(chunk.RevisionId, snapshot.Spans, chunks).Passed);
+        await Assert.ThrowsAsync<InvalidDataException>(() => WriteCorpusAsync(snapshot with { Chunks = chunks }));
+    }
+
+    [Theory]
+    [InlineData("E", "Genesis 1:1\u20132", "amber \U00010400 <sample>")]
+    [InlineData("S", "Ge\u0301nesis 1 : 1\u20142", "sen\u0303al \U00010400 <muestra>")]
+    public async Task CitationAndUnicodeVerseRoundTripPreserveOriginalText(string lang, string citationText, string text)
+    {
+        var citation = Assert.IsType<Citation>(new CitationQueryParser().Parse(citationText));
+        Assert.Equal(["01001001", "01001002"], citation.VerseIds);
+        var snapshot = Snapshot(lang, text);
+        var corpus = await WriteCorpusAsync(lang == "E" ? snapshot : Snapshot("E", "other invented"),
+            lang == "S" ? snapshot : null);
+        var normalizer = new QueryNormalizer();
+        var embeddings = new CachedQueryEmbeddingService(normalizer, new QueryVectorCache(), new NullQueryEmbeddingCacheRepository(),
+            new RejectingEmbedder(), new OpenAiSpendGuard(), new ConfigurationBuilder().Build());
+        var service = new HybridSearchService(corpus, normalizer, new CitationQueryParser(), embeddings, new NoOpReranker(), new PassageDeduplicator(), new());
+        var response = await service.SearchAsync(new SearchQuery(citationText, lang, null, 1, "Lexical"));
+        var verse = Assert.Single(Assert.Single(response.Results).Verses);
+        Assert.Equal(text, verse.Text);
+        Assert.True(verse.IsPrimaryHighlight);
+        var json = System.Text.Json.JsonSerializer.Serialize(verse);
+        var roundtrip = Assert.IsType<PassageVerse>(System.Text.Json.JsonSerializer.Deserialize<PassageVerse>(json));
+        Assert.Equal(verse, roundtrip);
+    }
+
+    [Fact]
+    public void CompleteSupplementaryScalarAndRepeatedTermsKeepTheirActualBoundaries()
+    {
+        var text = "x\U00010400y";
+        Assert.True(new ChunkSegment("fixture", "fixture", 1, 3).HasValidBounds(text));
+        Assert.True(new ChunkSegment("fixture", "fixture", 0, 4).HasValidBounds(text));
+        Assert.Equal(["senal", "nacar"], LexicalQuery.Terms("SeN\u0303al, se\u00f1al; n\u00e1car", "S"));
+        Assert.Equal(["senal", "senal", "nacar"], LocalSnapshotSearchCorpus.Tokenize("SeN\u0303al, se\u00f1al; n\u00e1car"));
+        Assert.Equal(32, LexicalQuery.Terms(string.Join(" ", Enumerable.Range(0, 40).Select(index => $"sample{index}")), "E").Length);
+    }
+
+    [Theory]
+    [InlineData("E", "sample amber")]
+    [InlineData("S", "sen\u0303al n\u00e1car")]
+    public async Task UnicodeQueryLimitIsAStablePrefixOfTiedResultWindow(string lang, string query)
+    {
+        var corpus = await WriteCorpusAsync(Snapshot("E", "sample amber"), Snapshot("S", "se\u00f1al na\u0301car"));
+        var normalizer = new QueryNormalizer();
+        var embeddings = new CachedQueryEmbeddingService(normalizer, new QueryVectorCache(), new NullQueryEmbeddingCacheRepository(),
+            new RejectingEmbedder(), new OpenAiSpendGuard(), new ConfigurationBuilder().Build());
+        var service = new HybridSearchService(corpus, normalizer, new CitationQueryParser(), embeddings, new NoOpReranker(), new PassageDeduplicator(), new());
+        var wider = await service.SearchAsync(new SearchQuery(query, lang, null, 2, "Lexical"));
+        var capped = await service.SearchAsync(new SearchQuery(query, lang, null, 1, "Lexical"));
+        Assert.Equal(2, wider.Results.Count);
+        Assert.Equal(wider.Results[0].Reference, Assert.Single(capped.Results).Reference);
+        Assert.Equal(wider.Results[0].Verses, capped.Results[0].Verses);
+        Assert.Equal([1, 2], wider.Results.Select(result => result.Chapter));
+    }
 }

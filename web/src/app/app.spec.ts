@@ -450,6 +450,33 @@ describe('App Component', () => {
       expect(fixture.nativeElement.querySelector('fixture')).toBeNull();
     });
   });
+  it('preserves literal Unicode verse text and whole-verse primary highlights in order', () => {
+    component.query = 'senal';
+    component.search();
+    const req = httpTesting.expectOne(`${component.api}/search`);
+    expect(req.request.body.limit).toBe(10);
+    const words = ['Sen\u0303al \u{10400} <sample>', 'N\u00e1car! \u{10401}'];
+    req.flush({
+      results: [
+        {
+          reference: 'Sample',
+          verses: words.map((text, index) => ({
+            id: `0100100${index + 1}`,
+            number: index + 1,
+            text,
+            isPrimaryHighlight: index === 1,
+          })),
+        },
+      ],
+    });
+    fixture.detectChanges();
+    const verses: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('article.card .verse'),
+    );
+    expect(verses.map((verse) => verse.querySelector('p')?.textContent)).toEqual(words);
+    expect(verses.map((verse) => verse.classList.contains('primary'))).toEqual([false, true]);
+    expect(fixture.nativeElement.querySelector('article.card sample')).toBeNull();
+  });
   describe('Search and Example chip interactions', () => {
     it('should ignore search invocation if query is empty or whitespace', () => {
       component.query = '   ';

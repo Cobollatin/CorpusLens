@@ -61,7 +61,7 @@ public sealed class CoverageAuditor : ICoverageAuditor
             if (chunk.RevisionId != revisionId || Hashes.Sha256(chunk.EmbeddingInput) != chunk.InputSha256)
                 errors.Add($"Invalid chunk revision or hash: {chunk.Id}");
             if (chunk.Segments.Any(s => s.ChunkId != chunk.Id)) errors.Add($"Segment chunk mismatch: {chunk.Id}");
-            if (chunk.Segments.All(s => spanMap.TryGetValue(s.TextSpanId, out var span) && s.Start >= 0 && s.End <= span.Text.Length && s.Start < s.End))
+            if (chunk.Segments.All(s => spanMap.TryGetValue(s.TextSpanId, out var span) && s.HasValidBounds(span.Text)))
             {
                 var body = string.Join(" ", chunk.Segments.Select(s => spanMap[s.TextSpanId].Text[s.Start..s.End]));
                 var expectedInput = chunk.ContextHeader is null ? body : chunk.ContextHeader + "\n" + body;
@@ -76,7 +76,7 @@ public sealed class CoverageAuditor : ICoverageAuditor
             var covered = 0;
             foreach (var segment in intervals)
             {
-                if (segment.Start < 0 || segment.End > span.Text.Length || segment.Start >= segment.End)
+                if (!segment.HasValidBounds(span.Text))
                 { errors.Add($"Invalid interval: {span.Id}"); continue; }
                 if (segment.Start > covered) gaps.Add(new CoverageGap(span.Id, covered, segment.Start));
                 covered = Math.Max(covered, segment.End);

@@ -58,7 +58,9 @@ public static class PassageRanking
 
     private static SearchResult Merge(SearchResult kept, SearchResult other)
     {
-        var verses = kept.Verses.Concat(other.Verses.Where(v => kept.Verses.All(k => k.Id != v.Id)))
+        var otherPrimary = other.Verses.Where(v => v.IsPrimaryHighlight).Select(v => v.Id).ToHashSet(StringComparer.Ordinal);
+        var verses = kept.Verses.Select(v => otherPrimary.Contains(v.Id) ? v with { IsPrimaryHighlight = true } : v)
+            .Concat(other.Verses.Where(v => kept.Verses.All(k => k.Id != v.Id)))
             .OrderBy(v => v.Number).ToArray();
         var reference = $"{kept.BookName} {kept.Chapter}:{verses[0].Number}" + (verses[^1].Number != verses[0].Number ? $"-{verses[^1].Number}" : "");
         return kept with

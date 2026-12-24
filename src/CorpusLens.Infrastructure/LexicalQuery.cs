@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace CorpusLens.Infrastructure;
 
@@ -17,15 +16,39 @@ public static class LexicalQuery
 
     public static string[] Terms(string query, string language)
     {
-        var folded = new string(query.Normalize(NormalizationForm.FormD)
-            .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray())
-            .ToLowerInvariant();
-        var all = Regex.Matches(folded, @"[\p{L}\p{N}]+")
-            .Select(m => m.Value).Where(t => t.Length > 1 || char.IsDigit(t[0]))
-            .Distinct(StringComparer.Ordinal).Take(32).ToArray();
+        var all = Tokenize(query).Distinct(StringComparer.Ordinal).Take(32).ToArray();
         var stopwords = language == "S" ? Spanish : English;
         var content = all.Where(t => !stopwords.Contains(t)).ToArray();
         return content.Length > 0 ? content : all;
+    }
+
+    internal static string[] Tokenize(string text)
+    {
+        var terms = new List<string>();
+        var word = new StringBuilder();
+        var scalarCount = 0;
+        var startsWithDigit = false;
+        foreach (var rune in text.Normalize(NormalizationForm.FormD).EnumerateRunes())
+        {
+            if (Rune.GetUnicodeCategory(rune) == UnicodeCategory.NonSpacingMark) continue;
+            if (Rune.IsLetter(rune) || Rune.IsNumber(rune))
+            {
+                if (scalarCount == 0) startsWithDigit = Rune.IsDigit(rune);
+                word.Append(Rune.ToLowerInvariant(rune).ToString());
+                scalarCount++;
+            }
+            else Flush();
+        }
+        Flush();
+        return terms.ToArray();
+
+        void Flush()
+        {
+            if (scalarCount > 1 || startsWithDigit) terms.Add(word.ToString());
+            word.Clear();
+            scalarCount = 0;
+            startsWithDigit = false;
+        }
     }
 
     public static string OracleText(string query, string language)

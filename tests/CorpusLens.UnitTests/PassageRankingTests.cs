@@ -114,4 +114,16 @@ public class PassageRankingTests
         Assert.Single(merged);
         Assert.Equal("Matthew 5:1-9", merged[0].Reference);
     }
+
+    [Fact]
+    public void MergeAdjacentRetainsBothPrimaryVerseFlagsWithoutDuplicateText()
+    {
+        var kept = Result("Sample", 1, 1, 3, 0.3);
+        var other = Result("Sample", 1, 2, 4, 0.2);
+        var merged = Assert.Single(PassageRanking.MergeAdjacent([kept, other], 0));
+        Assert.Equal([1, 2, 3, 4], merged.Verses.Select(verse => verse.Number));
+        Assert.Equal([1, 2], merged.Verses.Where(verse => verse.IsPrimaryHighlight).Select(verse => verse.Number));
+        Assert.Equal(0.3, merged.Score);
+        Assert.Equal(kept.Verses[1].Text, merged.Verses[1].Text);
+    }
 }

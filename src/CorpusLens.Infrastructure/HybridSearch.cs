@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
 using CorpusLens.Core;
 using Microsoft.Extensions.Configuration;
 
@@ -61,7 +60,7 @@ public sealed class LocalSnapshotSearchCorpus : ISearchCorpus
             {
                 if (chunk is null || string.IsNullOrEmpty(chunk.Id) || !chunkIds.Add(chunk.Id) || chunk.Segments is null || chunk.Segments.Count == 0 ||
                     chunk.Segments.Any(segment => segment is null || segment.TextSpanId is null || !spans.TryGetValue(segment.TextSpanId, out var verse) ||
-                        segment.ChunkId != chunk.Id || segment.Start < 0 || segment.End <= segment.Start || segment.End > verse.Text.Length))
+                        segment.ChunkId != chunk.Id || !segment.HasValidBounds(verse.Text)))
                     throw new InvalidDataException("Snapshot contains an invalid chunk segment.");
                 var ids = chunk.Segments.Select(s => s.TextSpanId).Distinct(StringComparer.Ordinal).ToArray();
                 var first = spans[ids[0]];
@@ -84,8 +83,7 @@ public sealed class LocalSnapshotSearchCorpus : ISearchCorpus
         }
         CoverageStatus = _counts.Count == 2 ? "Audited EN and ES snapshots loaded" : $"{_counts.Count}/2 audited snapshots loaded";
     }
-    public static string[] Tokenize(string text) => Regex.Matches(Fold(text), @"[\p{L}\p{N}]+").Select(m => m.Value).Where(t => t.Length > 1).ToArray();
-    private static string Fold(string value) => new string(value.Normalize(NormalizationForm.FormD).Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray()).ToLowerInvariant();
+    public static string[] Tokenize(string text) => LexicalQuery.Tokenize(text);
     public IReadOnlyList<SearchCandidate> Retrieve(string query, string language, string? edition, float[]? vector, string mode)
     {
         if (edition is not null && edition != "New World Translation") return [];

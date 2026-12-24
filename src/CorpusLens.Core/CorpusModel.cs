@@ -17,7 +17,13 @@ public record Document(string Id, string RevisionId, string NativeId, string Tit
 public record DocumentNode(string Id, string DocumentId, string? ParentId, string Kind, string NativeId, string? AttributesJson);
 public record TextSpan(string Id, string NodeId, string Text, string Sha256, string? SourceLocator);
 public record SearchChunk(string Id, string RevisionId, string Layer, string EmbeddingInput, string InputSha256, IReadOnlyList<ChunkSegment> Segments, string? ContextHeader = null);
-public record ChunkSegment(string ChunkId, string TextSpanId, int Start, int End);
+public record ChunkSegment(string ChunkId, string TextSpanId, int Start, int End)
+{
+    // Offsets are UTF-16 indices; a valid interval may never bisect a surrogate pair.
+    public bool HasValidBounds(string text) => Start >= 0 && Start < End && End <= text.Length
+        && (Start == 0 || !char.IsLowSurrogate(text[Start]))
+        && (End == text.Length || !char.IsLowSurrogate(text[End]));
+}
 public record EmbeddingModel(string Id, string Provider, string Name, int Dimensions, string NormalizationVersion);
 public record ChunkEmbedding(string ChunkId, string ModelId, float[] Vector, int TokenCount);
 public record IngestJob(string Id, string RevisionId, string State, DateTimeOffset CreatedAt, string? ExternalBatchId);
