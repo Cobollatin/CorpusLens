@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App, copy, languageFromPath } from './app';
@@ -66,14 +66,14 @@ describe('App Component', () => {
   describe('Keyboard Shortcuts and Accessibility', () => {
     it("should focus the search input when '/' is pressed and activeElement is not an input", () => {
       const input = fixture.nativeElement.querySelector('input#query') as HTMLInputElement;
-      spyOn(input, 'focus');
+      vi.spyOn(input, 'focus');
 
       // Dispatch '/' on window from a neutral target (body)
       const event = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true });
       window.dispatchEvent(event);
 
       expect(input.focus).toHaveBeenCalled();
-      expect(event.defaultPrevented).toBeTrue();
+      expect(event.defaultPrevented).toBe(true);
     });
 
     it("should not hijack '/' when active element is already an input or textarea", () => {
@@ -83,12 +83,12 @@ describe('App Component', () => {
       const event = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true });
       input.dispatchEvent(event);
 
-      expect(event.defaultPrevented).toBeFalse();
+      expect(event.defaultPrevented).toBe(false);
     });
 
     it("should not hijack '/' when modifier keys (Ctrl/Meta/Alt) are held", () => {
       const input = fixture.nativeElement.querySelector('input#query') as HTMLInputElement;
-      spyOn(input, 'focus');
+      vi.spyOn(input, 'focus');
 
       const ctrlEvent = new KeyboardEvent('keydown', { key: '/', ctrlKey: true, bubbles: true, cancelable: true });
       window.dispatchEvent(ctrlEvent);
@@ -211,7 +211,7 @@ describe('App Component', () => {
       req.error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
       fixture.detectChanges();
 
-      expect(component.loading).toBeFalse();
+      expect(component.loading).toBe(false);
       expect(component.error).toBe(copy.E.networkError);
 
       const errorEl = fixture.nativeElement.querySelector('p.error');
@@ -229,7 +229,7 @@ describe('App Component', () => {
       req.error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
       fixture.detectChanges();
 
-      expect(component.loading).toBeFalse();
+      expect(component.loading).toBe(false);
       expect(component.error).toBe(copy.S.networkError);
 
       const errorEl = fixture.nativeElement.querySelector('p.error');
@@ -257,7 +257,7 @@ describe('App Component', () => {
       req.flush('Too many requests', { status: 429, statusText: 'Too Many Requests' });
       fixture.detectChanges();
 
-      expect(component.loading).toBeFalse();
+      expect(component.loading).toBe(false);
       expect(component.error).toBe(copy.E.rateLimit);
 
       const errorEl = fixture.nativeElement.querySelector('p.error');
@@ -334,7 +334,7 @@ describe('App Component', () => {
       component.query = '   ';
       component.search();
       httpTesting.expectNone(`${component.api}/search`);
-      expect(component.loading).toBeFalse();
+      expect(component.loading).toBe(false);
     });
 
     it('should set query and initiate search when an example chip is clicked', () => {
@@ -357,7 +357,7 @@ describe('App Component', () => {
       });
       fixture.detectChanges();
 
-      expect(component.loading).toBeFalse();
+      expect(component.loading).toBe(false);
       expect(component.response?.results.length).toBe(1);
 
       const card = fixture.nativeElement.querySelector('article.card');

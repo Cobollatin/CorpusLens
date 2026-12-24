@@ -1,0 +1,7 @@
+/.angular
+/.nx
+/coverage
+/dist
+/out-tsc
+/package-lock.json
+/public/config.js

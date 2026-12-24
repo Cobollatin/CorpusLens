@@ -9,7 +9,7 @@ CorpusLens is a source-neutral multilingual corpus search system. Phase 2 extrac
 ```text
 dotnet build CorpusLens.sln
 dotnet test CorpusLens.sln
-cd web && npm ci && npm run build
+cd web && npm ci && npm run check
 ```
 
 ## NWT snapshots

@@ -1,0 +1,97 @@
+{
+  "$schema": "./node_modules/nx/schemas/project-schema.json",
+  "name": "web",
+  "projectType": "application",
+  "root": ".",
+  "sourceRoot": "src",
+  "prefix": "app",
+  "tags": [],
+  "targets": {
+    "config": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node scripts/write-config.mjs",
+        "cwd": "{projectRoot}"
+      }
+    },
+    "build": {
+      "executor": "@angular/build:application",
+      "dependsOn": ["config"],
+      "cache": true,
+      "inputs": ["production", { "env": "CORPUSLENS_API_BASE_URL" }],
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/web",
+        "browser": "src/main.ts",
+        "polyfills": ["zone.js"],
+        "tsConfig": "tsconfig.app.json",
+        "assets": [{ "glob": "**/*", "input": "public" }],
+        "styles": ["src/styles.css"]
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            { "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" },
+            { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@angular/build:dev-server",
+      "continuous": true,
+      "configurations": {
+        "production": { "buildTarget": "web:build:production" },
+        "development": { "buildTarget": "web:build:development" }
+      },
+      "defaultConfiguration": "development"
+    },
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "cache": true,
+      "inputs": ["default"],
+      "options": {
+        "runner": "vitest",
+        "buildTarget": "web:build:development",
+        "tsConfig": "tsconfig.spec.json",
+        "watch": false
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "cache": true,
+      "inputs": ["default"],
+      "options": {
+        "lintFilePatterns": ["."],
+        "maxWarnings": 0
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default"],
+      "options": {
+        "commands": ["ngc -p tsconfig.app.json --noEmit", "tsc -p tsconfig.spec.json --noEmit"],
+        "cwd": "{projectRoot}",
+        "parallel": true
+      }
+    },
+    "format-check": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default"],
+      "options": {
+        "command": "prettier --check .",
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}

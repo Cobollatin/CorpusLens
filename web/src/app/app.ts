@@ -108,7 +108,7 @@ export function languageFromPath(pathname: string): 'E' | 'S' {
 })
 export class App {
   private readonly http = inject(HttpClient);
-  readonly api = (globalThis as any).CORPUSLENS_API_BASE_URL || '/api/v1';
+  readonly api = (globalThis as { CORPUSLENS_API_BASE_URL?: string }).CORPUSLENS_API_BASE_URL || '/api/v1';
   language: 'E' | 'S' = languageFromPath(typeof location !== 'undefined' ? location.pathname : '/');
 
   constructor() {

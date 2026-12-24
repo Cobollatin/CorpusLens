@@ -1,59 +1,20 @@
-# Web
+# CorpusLens web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.4.
+The CorpusLens Angular app. This folder is a standalone [Nx](https://nx.dev) workspace with one project, `web`. Its targets are in `project.json`.
 
-## Development server
+Run every command from this folder, after `npm ci`.
 
-To start a local development server, run:
+| Command                | What it does                                                         |
+| ---------------------- | -------------------------------------------------------------------- |
+| `npm start`            | Serves the app at `http://localhost:4200/` and reloads on changes    |
+| `npm run build`        | Writes `public/config.js`, then builds to `dist/web/browser`         |
+| `npm test`             | Runs the unit tests once with Vitest and jsdom                       |
+| `npm run lint`         | Runs ESLint with typescript-eslint and angular-eslint, warnings fail |
+| `npm run typecheck`    | Type-checks the app, its templates and the specs                     |
+| `npm run format`       | Formats the folder with Prettier                                     |
+| `npm run format:check` | Fails if a file is not formatted                                     |
+| `npm run check`        | Runs the format check, lint, typecheck, tests and build, as CI does  |
 
-```bash
-ng serve
-```
+`CORPUSLENS_API_BASE_URL` sets the API address at build time. It must be an HTTPS address ending in `/api/v1`, or `/api/v1` itself. Nx includes it in the build cache key, so a changed address always gives a new build.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Nx caches results in `.nx/cache`. Add `--skip-nx-cache` to run a target again, for example `npx nx test web --skip-nx-cache`. Nx Cloud and usage analytics are off in `nx.json`.
