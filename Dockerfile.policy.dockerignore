@@ -1,0 +1,13 @@
+*
+!CorpusLens.sln
+!src/
+src/**
+!src/**/
+!src/**/*.csproj
+!tests/
+tests/**
+!tests/**/
+!tests/**/*.csproj
+!web/
+web/**
+!web/package.json

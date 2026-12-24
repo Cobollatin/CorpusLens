@@ -1,29 +1,41 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'web/**'
+      - 'CorpusLens.sln'
+      - 'Dockerfile*'
+      - '.dockerignore'
+      - 'compose.verify.yaml'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'web/**'
+      - 'CorpusLens.sln'
+      - 'Dockerfile*'
+      - '.dockerignore'
+      - 'compose.verify.yaml'
+      - '.github/workflows/ci.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
-      - run: dotnet build CorpusLens.sln --configuration Release
-      - run: dotnet test CorpusLens.sln --configuration Release --no-build
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci
-        working-directory: web
-      - run: npm run format:check
-        working-directory: web
-      - run: npm run lint
-        working-directory: web
-      - run: npm run typecheck
-        working-directory: web
-      - run: npm test
-        working-directory: web
-      - run: npm run build
-        working-directory: web
+      - name: Build verification images
+        run: docker compose -f compose.verify.yaml build test web
+      - name: Verify .NET
+        run: docker compose -f compose.verify.yaml run --rm -T test
+      - name: Verify web
+        run: docker compose -f compose.verify.yaml run --rm -T web

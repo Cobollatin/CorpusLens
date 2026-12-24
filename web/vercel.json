@@ -1,5 +1,11 @@
 {
+  "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist/web/browser",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "git": {
+    "deploymentEnabled": {
+      "chore/cs-x3-corpuslens": false
+    }
+  }
 }

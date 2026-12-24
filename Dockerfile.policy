@@ -1,0 +1,15 @@
+# The policy and exceptions are supplied as trusted external build contexts.
+# Neither context is stored in this repository or included in any deployable image.
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+WORKDIR /repo
+COPY CorpusLens.sln ./
+COPY src/CorpusLens.Core/*.csproj src/CorpusLens.Core/
+COPY src/CorpusLens.Infrastructure/*.csproj src/CorpusLens.Infrastructure/
+COPY src/CorpusLens.Api/*.csproj src/CorpusLens.Api/
+COPY src/CorpusLens.Worker/*.csproj src/CorpusLens.Worker/
+COPY tests/CorpusLens.UnitTests/*.csproj tests/CorpusLens.UnitTests/
+COPY web/package.json web/
+COPY --from=policy check_deps.py policy.json /policy/
+COPY --from=exceptions . /exceptions/
+USER 65534:65534
+ENTRYPOINT ["python", "-B", "/policy/check_deps.py", "/repo", "--policy", "/policy/policy.json", "--exceptions", "/exceptions", "--project", "corpuslens"]

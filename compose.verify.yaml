@@ -1,0 +1,21 @@
+# Build dependencies in Docker; run application verification with no network.
+services:
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile.verify
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      ConnectionStrings__Oracle: ""
+      CORPUSLENS_ORACLE_CONNECTION_STRING: ""
+      CORPUSLENS_ALLOW_ORACLE_CONNECT: "no"
+      CORPUSLENS_ALLOW_BATCH_SUBMIT: "no"
+      OPENAI_API_KEY: ""
+  web:
+    build:
+      context: ./web
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

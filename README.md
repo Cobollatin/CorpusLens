@@ -7,9 +7,9 @@ CorpusLens is a source-neutral multilingual corpus search system. Phase 2 extrac
 ## Local checks
 
 ```text
-dotnet build CorpusLens.sln
-dotnet test CorpusLens.sln
-cd web && npm ci && npm run check
+docker compose -f compose.verify.yaml build test web
+docker compose -f compose.verify.yaml run --rm -T test
+docker compose -f compose.verify.yaml run --rm -T web
 ```
 
 ## NWT snapshots
@@ -30,3 +30,11 @@ Runtime configuration uses `ConnectionStrings__Oracle`, `TNS_ADMIN` (wallet dire
 ## Operations
 
 The ops runbook in [deploy/oci/README.md](deploy/oci/README.md) covers manual deploys (Vercel frontend; OCI A1 backend via `deploy-to-a1.ps1`, `docker-compose.oci.yml`, and the `Caddyfile` reverse proxy), redeploying updates, re-running the Phase 6 embedding backfill (`batch-export`/`batch-submit`/`batch-status`/`batch-import`, `phase6-verify`, `phase6-index`, and the `direct-backfill` alternative), rotating the OpenAI key, restoring the ADB wallet, and the `ops-check` Worker monitoring command (`Corpus__StatePath` spend ledger, `CORPUSLENS_ALLOW_ORACLE_CONNECT` database-probe gate, and its known limits). Secrets — OpenAI key, ADB wallet, `.env`, passwords — are referenced by path only and are never read, printed, or committed.
+The verification containers have no runtime network access. See [stack decisions](docs/STACK-DECISIONS.md). The web build uses the existing Vercel output directory and SPA rewrites; the verification-only branch does not automatically deploy.
+
+For an externally maintained dependency policy, supply the trusted checker/policy directory and the trusted exceptions directory as separate named Docker build contexts. These files are not stored in or fetched by the public repository:
+
+    docker build -f Dockerfile.policy --build-context policy="<policy-directory>" --build-context exceptions="<exceptions-directory>" -t corpuslens-policy-local .
+    docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges corpuslens-policy-local
+
+The public CI workflow runs the application gates; the external policy check is a separate required review step wherever the trusted inputs are available. A nonzero result is a failure, not an exemption. Do not publish the policy image or copy its inputs into the repository.
