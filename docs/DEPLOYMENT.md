@@ -1,0 +1,61 @@
+# Continuous deployment
+
+`.github/workflows/cd.yml` releases the API to the OCI A1 host and the web app to Vercel. **It is off.** Until the repository variable `CORPUSLENS_CD_ENABLED` is `true`, a run stops after the gates and the release builds. Those use no secret and contact no server.
+
+## What a release does
+
+1. **Gates:** the CI workflow runs every check.
+2. **Builds:** the arm64 API image and the Vercel output are built without credentials.
+3. **API:** the image goes to the host over SSH and replaces only the `api` container. The script waits for the health endpoint, inside the Compose network and then at the public address. If either fails, the earlier image comes back and the release stops.
+4. **Web:** the build is uploaded without a domain. Its own address must serve `/`, `/es` and the right API address before it is promoted, so a failed release never replaces the live site.
+
+A push to `main` releases both. To choose, run the workflow by hand: `target` is `all`, `api` or `web`, and `mode` is `check` or `deploy`.
+
+The worker, Caddy, the database schema, `.env`, the wallet and the snapshots are not part of it. They stay with the [runbook](../deploy/oci/README.md). When a change needs a new worker or schema, follow the runbook for that release.
+
+## Turn it on
+
+1. Do the first deployment with the [runbook](../deploy/oci/README.md), so that the host has its `.env`, wallet and snapshots.
+2. Create the GitHub environments `production-api` and `production-web`. Limit both to `main` and add a required reviewer.
+3. Add the secrets below to their environment, not to the repository, and add the variables to the repository.
+4. Make sure that the runner can reach the host. The runbook limits SSH to known addresses, and GitHub's own runners have none that are fixed. Use a self-hosted runner that only this workflow can use, and put its label in `OCI_DEPLOY_RUNNER`. Do not open SSH to every address.
+5. If the Vercel project is connected to Git, set `git.deploymentEnabled` to `false` in `web/vercel.json`. Otherwise a push to `main` is released twice, once without the gates.
+6. Run the workflow by hand with `mode: check`, then set `CORPUSLENS_CD_ENABLED` to `true`.
+
+To turn it off again, delete the variable.
+
+| Secret | Environment | Value |
+| --- | --- | --- |
+| `OCI_HOST` | `production-api` | Address of the A1 host |
+| `OCI_SSH_USER` | `production-api` | Deployment account on the host, able to run Docker |
+| `OCI_SSH_PRIVATE_KEY` | `production-api` | A key made for this workflow only |
+| `OCI_SSH_KNOWN_HOSTS` | `production-api` | The host's `known_hosts` line, taken from the host itself. An unknown host is refused |
+| `VERCEL_TOKEN` | `production-web` | A token limited to the team that owns the project, with an end date |
+| `VERCEL_ORG_ID` | `production-web` | From the project settings |
+| `VERCEL_PROJECT_ID` | `production-web` | From the project settings |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | `production-web` | Only if Deployment Protection covers production deployments |
+
+| Variable | Example | Use |
+| --- | --- | --- |
+| `CORPUSLENS_CD_ENABLED` | `true` | The switch |
+| `API_ORIGIN` | `https://api.example.com` | Public address of the API |
+| `CORPUSLENS_API_BASE_URL` | `https://api.example.com/api/v1` | Compiled into the web app |
+| `WEB_ORIGIN` | `https://example.com` | Public address of the web app, also in the API's CORS list |
+| `OCI_DEPLOY_RUNNER` | `corpuslens-deploy` | Label of the runner for the API release |
+
+There is no OpenID Connect sign-in here, and no job asks for an identity token. SSH to the host uses a key, and the Vercel CLI uses a token.
+
+## Go back
+
+- **API:** a failed release goes back by itself. Later, run `release-api.sh rollback` on the host, in the newest folder under `/opt/corpuslens/app/.releases`.
+- **Web:** pick the earlier deployment in the Vercel dashboard and choose Instant Rollback, or run `vercel rollback <deployment>`.
+
+## Try it without releasing
+
+```sh
+RELEASE_SHA=$(git rev-parse HEAD) deploy/oci/publish-api.sh check
+npm ci --prefix deploy/vercel --ignore-scripts
+CORPUSLENS_API_BASE_URL=https://api.example.com/api/v1 node deploy/vercel/deploy-web.mjs check
+```
+
+The API image holds Oracle's driver, so it goes straight to the host. Do not put it in a public registry or a workflow artifact before its licence terms are reviewed.

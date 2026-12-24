@@ -1,0 +1,13 @@
+{
+  "name": "corpuslens-deploy-web",
+  "version": "0.0.0",
+  "description": "Pins the Vercel CLI that the CD workflow uses.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vercel/vc-native-linux-x64": "69.10.0"
+  }
+}

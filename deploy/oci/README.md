@@ -34,6 +34,8 @@ Use `docker compose logs` to inspect API, Worker, and Caddy. The Worker starts w
 
 ## Redeploying updates
 
+The CD workflow can release the web app and the API. It is off until it is configured: see [continuous deployment](../../docs/DEPLOYMENT.md). The steps below always work, and they are the only way to update the Worker, Caddy or the schema.
+
 Frontend (Vercel): push to the connected branch or redeploy from the Vercel dashboard/CLI. The API base URL is fixed at build time (`CORPUSLENS_API_BASE_URL=https://api.<domain>/api/v1`); a new preview origin needs its own explicit `Cors__AllowedOrigins__*` entry in the A1 `.env` and an API restart.
 
 Backend (A1): rerun `deploy-to-a1.ps1 -HostIp <public-ip> -SshKeyPath <local-private-key> -Domain <domain> -SkipMigration` from the operator PC. It re-archives `HEAD`, rebuilds both linux/arm64 images, restages/activates the audited snapshots, and restarts API, Worker, and Caddy. For a manual update on the host, from `/opt/corpuslens/app/deploy/oci`:

@@ -9,6 +9,7 @@ COPY src/CorpusLens.Api/*.csproj src/CorpusLens.Api/
 COPY src/CorpusLens.Worker/*.csproj src/CorpusLens.Worker/
 COPY tests/CorpusLens.UnitTests/*.csproj tests/CorpusLens.UnitTests/
 COPY web/package.json web/
+COPY deploy/vercel/package.json deploy/vercel/
 COPY --from=policy check_deps.py policy.json /policy/
 COPY --from=exceptions . /exceptions/
 USER 65534:65534

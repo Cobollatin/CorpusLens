@@ -11,3 +11,7 @@ tests/**
 !web/
 web/**
 !web/package.json
+!deploy/
+deploy/**
+!deploy/vercel/
+!deploy/vercel/package.json

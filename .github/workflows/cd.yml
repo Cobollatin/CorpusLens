@@ -1,0 +1,119 @@
+# Releases the web app to Vercel and the API to the OCI A1 host.
+#
+# It is off until the repository variable CORPUSLENS_CD_ENABLED is "true". Until then a run stops
+# after the gates and the release builds, which use no secret and contact no server. Set it up with
+# docs/DEPLOYMENT.md.
+name: CD
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to release
+        type: choice
+        options: [all, api, web]
+        default: all
+      mode:
+        description: check builds only, deploy also releases
+        type: choice
+        options: [check, deploy]
+        default: check
+permissions:
+  contents: read
+concurrency:
+  # One release at a time, and a started release always finishes.
+  group: cd-production
+  cancel-in-progress: false
+jobs:
+  gates:
+    uses: ./.github/workflows/ci.yml
+
+  build-api:
+    name: Build the API image
+    if: inputs.target != 'web'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build for arm64 without sending it
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: deploy/oci/publish-api.sh check
+
+  build-web:
+    name: Build the web output
+    if: inputs.target != 'api'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the locked Vercel CLI
+        run: npm ci --prefix deploy/vercel --ignore-scripts --no-audit --no-fund
+      - name: Build without uploading
+        env:
+          CORPUSLENS_API_BASE_URL: ${{ vars.CORPUSLENS_API_BASE_URL || 'https://api.example.com/api/v1' }}
+        run: node deploy/vercel/deploy-web.mjs check
+
+  # The API goes first, because the new web app may need the new API.
+  deploy-api:
+    name: Release the API to OCI
+    needs: [gates, build-api]
+    if: >-
+      vars.CORPUSLENS_CD_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || inputs.mode == 'deploy')
+    # The host accepts SSH only from known addresses, so a self-hosted runner may be needed.
+    runs-on: ${{ vars.OCI_DEPLOY_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    environment:
+      name: production-api
+      url: ${{ vars.API_ORIGIN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, send, start and test the API
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+          API_ORIGIN: ${{ vars.API_ORIGIN }}
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+          OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
+          OCI_SSH_PRIVATE_KEY: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          OCI_SSH_KNOWN_HOSTS: ${{ secrets.OCI_SSH_KNOWN_HOSTS }}
+        run: deploy/oci/publish-api.sh deploy
+
+  deploy-web:
+    name: Release the web app to Vercel
+    needs: [gates, build-web, deploy-api]
+    # A release of the web app alone skips the API job. A failed API job stops this one.
+    if: >-
+      !cancelled() && needs.gates.result == 'success' && needs.build-web.result == 'success' &&
+      (needs.deploy-api.result == 'success' || (inputs.target == 'web' && needs.deploy-api.result == 'skipped')) &&
+      vars.CORPUSLENS_CD_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || inputs.mode == 'deploy')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+    environment:
+      name: production-web
+      url: ${{ vars.WEB_ORIGIN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the locked Vercel CLI
+        run: npm ci --prefix deploy/vercel --ignore-scripts --no-audit --no-fund
+      - name: Upload, test, then promote
+        env:
+          CORPUSLENS_API_BASE_URL: ${{ vars.CORPUSLENS_API_BASE_URL }}
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node deploy/vercel/deploy-web.mjs deploy

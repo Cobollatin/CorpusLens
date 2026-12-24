@@ -1,0 +1,7 @@
+# Used with docker-compose.oci.yml by release-api.sh. Runs the API image that CI built and tested,
+# in place of a build on the host.
+services:
+  api:
+    image: ${API_IMAGE:?Set by release-api.sh}
+    build: !reset null
+    pull_policy: never
