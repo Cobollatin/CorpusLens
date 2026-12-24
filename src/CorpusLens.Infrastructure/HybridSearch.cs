@@ -11,6 +11,7 @@ public interface ISearchCorpus
 {
     IReadOnlyDictionary<string, Verse> Verses { get; }
     IReadOnlyList<Pericope> Pericopes { get; }
+    IReadOnlyList<Pericope> PericopesFor(string language) => Pericopes;
     string CoverageStatus { get; }
     bool EmbeddingsPopulated { get; }
     IReadOnlyList<SearchCandidate> Retrieve(string query, string language, string? edition, float[]? vector, string mode);
@@ -21,6 +22,7 @@ public sealed class LocalSnapshotSearchCorpus : ISearchCorpus
     private sealed record Doc(string Id, string Layer, string Language, string[] VerseIds, int Length, Dictionary<string, int> Terms);
     private readonly Dictionary<string, Verse> _verses = [];
     private readonly List<Pericope> _pericopes = [];
+    private readonly Dictionary<string, IReadOnlyList<Pericope>> _pericopesByLanguage = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<Doc>> _postings = [];
     private readonly Dictionary<string, List<Doc>> _documents = [];
     private readonly IReadOnlyDictionary<string, float[]> _vectors;
@@ -28,6 +30,7 @@ public sealed class LocalSnapshotSearchCorpus : ISearchCorpus
     private readonly Dictionary<string, int> _lengths = [];
     public IReadOnlyDictionary<string, Verse> Verses => _verses;
     public IReadOnlyList<Pericope> Pericopes => _pericopes;
+    public IReadOnlyList<Pericope> PericopesFor(string language) => _pericopesByLanguage.GetValueOrDefault(language) ?? [];
     public string CoverageStatus { get; private set; } = "No local snapshots loaded";
     public bool EmbeddingsPopulated => _vectors.Count > 0;
     public LocalSnapshotSearchCorpus(string snapshotDirectory, IReadOnlyDictionary<string, float[]>? vectors = null)
@@ -38,13 +41,32 @@ public sealed class LocalSnapshotSearchCorpus : ISearchCorpus
             var path = Path.Combine(snapshotDirectory, $"nwt_{lang}.snapshot.json");
             if (!File.Exists(path)) continue;
             var snapshot = CorpusSnapshotSerializer.ReadAsync(path).GetAwaiter().GetResult();
-            if (!snapshot.Audit.Passed) throw new InvalidDataException($"Snapshot {lang} failed coverage audit.");
-            foreach (var verse in snapshot.Verses) _verses[lang + ":" + verse.SpanId] = verse;
+            if (snapshot.Audit is null || !snapshot.Audit.Passed) throw new InvalidDataException("Snapshot failed coverage audit.");
+            if (snapshot.Language != lang || snapshot.Verses is null || snapshot.Pericopes is null || snapshot.Chunks is null)
+                throw new InvalidDataException("Snapshot language or metadata is invalid.");
+            var spans = new Dictionary<string, Verse>(StringComparer.Ordinal);
+            foreach (var verse in snapshot.Verses)
+            {
+                if (verse is null || verse.Book is < 1 or > 66 || verse.Chapter is < 1 or > 999 || verse.Number is < 1 or > 999 ||
+                    verse.SpanId != BibleVerseId.Format(verse.Book, verse.Chapter, verse.Number) ||
+                    string.IsNullOrWhiteSpace(verse.BookName) || string.IsNullOrWhiteSpace(verse.Text) ||
+                    !spans.TryAdd(verse.SpanId, verse))
+                    throw new InvalidDataException("Snapshot contains an invalid or duplicate verse identity.");
+                _verses.Add(lang + ":" + verse.SpanId, verse);
+            }
             _pericopes.AddRange(snapshot.Pericopes);
-            var spans = snapshot.Verses.ToDictionary(v => v.SpanId);
+            _pericopesByLanguage.Add(lang, snapshot.Pericopes);
+            var chunkIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (var chunk in snapshot.Chunks)
             {
-                var ids = chunk.Segments.Select(s => s.TextSpanId).Distinct().ToArray();
+                if (chunk is null || string.IsNullOrEmpty(chunk.Id) || !chunkIds.Add(chunk.Id) || chunk.Segments is null || chunk.Segments.Count == 0 ||
+                    chunk.Segments.Any(segment => segment is null || segment.TextSpanId is null || !spans.TryGetValue(segment.TextSpanId, out var verse) ||
+                        segment.ChunkId != chunk.Id || segment.Start < 0 || segment.End <= segment.Start || segment.End > verse.Text.Length))
+                    throw new InvalidDataException("Snapshot contains an invalid chunk segment.");
+                var ids = chunk.Segments.Select(s => s.TextSpanId).Distinct(StringComparer.Ordinal).ToArray();
+                var first = spans[ids[0]];
+                if (ids.Any(id => spans[id].Book != first.Book || spans[id].Chapter != first.Chapter))
+                    throw new InvalidDataException("Snapshot chunk crosses chapter boundaries.");
                 var tokens = Tokenize(string.Join(" ", ids.Select(id => spans[id].Text)));
                 var terms = tokens.GroupBy(t => t).ToDictionary(g => g.Key, g => g.Count());
                 var doc = new Doc(chunk.Id, chunk.Layer, lang, ids, tokens.Length, terms);
@@ -90,12 +112,13 @@ public sealed class LocalSnapshotSearchCorpus : ISearchCorpus
             .ToDictionary(lang => lang, lang => LexicalQuery.Terms(query, lang));
         var lexical = mode == "Semantic" ? [] : results.Values
             .Select(x => (x.Doc, Score: x.Score * LexicalQuery.CoverageWeight(termsByLanguage[x.Doc.Language], x.Doc.Terms)))
-            .OrderByDescending(x => x.Score).Take(150)
+            .OrderByDescending(x => x.Score).ThenBy(x => x.Doc.Id, StringComparer.Ordinal).ThenBy(x => x.Doc.Language, StringComparer.Ordinal).Take(150)
             .Select((x, i) => new SearchCandidate(x.Doc.Id, x.Doc.Layer, x.Doc.VerseIds, null, x.Score, null, i + 1, x.Doc.Language)).ToArray();
         if (vector is null || mode == "Lexical") return lexical;
         var dense = (language == "All" ? new[] { "E", "S" } : new[] { language }).Where(_documents.ContainsKey).SelectMany(lang => _documents[lang])
             .Where(doc => _vectors.ContainsKey(doc.Id)).Select(doc => (Doc: doc, Score: Cosine(vector, _vectors[doc.Id])))
-            .OrderByDescending(x => x.Score).Take(150).ToArray();
+            .Where(x => double.IsFinite(x.Score))
+            .OrderByDescending(x => x.Score).ThenBy(x => x.Doc.Id, StringComparer.Ordinal).ThenBy(x => x.Doc.Language, StringComparer.Ordinal).Take(150).ToArray();
         var merged = lexical.ToDictionary(x => x.ChunkId);
         for (var i = 0; i < dense.Length; i++)
         {
@@ -274,7 +297,7 @@ public sealed class HybridSearchService(ISearchCorpus corpus, QueryNormalizer no
         var results = new[] { lang }.SelectMany(selectedLanguage =>
         {
             var verseMap = corpus.Verses.Where(k => k.Key.StartsWith(selectedLanguage + ":")).ToDictionary(k => k.Key[2..], v => v.Value);
-            return deduplicator.Build(reranked.Where(c => c.Language == selectedLanguage).ToArray(), verseMap, corpus.Pericopes, selectedLanguage, options, citation, Math.Clamp(request.Limit, 1, 50));
+            return deduplicator.Build(reranked.Where(c => c.Language == selectedLanguage).ToArray(), verseMap, corpus.PericopesFor(selectedLanguage), selectedLanguage, options, citation, Math.Clamp(request.Limit, 1, 50));
         }).Order(PassageRanking.Comparer).Take(Math.Clamp(request.Limit, 1, 50)).ToArray();
         return new(results, citation, embedding.Degraded, embedding.CacheState, corpus.CoverageStatus, mode);
     }

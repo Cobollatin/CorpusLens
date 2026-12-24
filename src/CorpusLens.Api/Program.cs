@@ -20,6 +20,7 @@ app.MapGet("/api/v1/chapters/{lang}/{book:int}/{chapter:int}", (string lang, int
 app.MapGet("/api/v1/citations", (string? query, CitationQueryParser parser) =>
 {
     if (string.IsNullOrWhiteSpace(query) || query.Length > ApiHardening.MaxQueryLength) return ApiHardening.Invalid($"Query must contain 1 to {ApiHardening.MaxQueryLength} characters.");
+    if (SearchQueryText.HasUnsupportedControlCharacters(query)) return ApiHardening.Invalid("Query contains an unsupported control character.");
     return Results.Ok(new { citation = parser.Parse(query) });
 });
 app.MapPost("/api/v1/search", async ([FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] SearchQuery? request, HybridSearchService search, CancellationToken token) =>

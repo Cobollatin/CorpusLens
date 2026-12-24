@@ -8,6 +8,12 @@ public sealed record Citation(int Book, int Chapter, int StartVerse, int EndVers
     public IReadOnlyList<string> VerseIds => Enumerable.Range(StartVerse, EndVerse - StartVerse + 1).Select(v => BibleVerseId.Format(Book, Chapter, v)).ToArray();
 }
 
+public static class SearchQueryText
+{
+    public const int MaxLength = 500;
+    public static bool HasUnsupportedControlCharacters(string query) => query.Any(c => char.IsControl(c) && !char.IsWhiteSpace(c));
+}
+
 public sealed class CitationQueryParser
 {
     private static readonly string[][] Names = [
@@ -18,11 +24,18 @@ public sealed class CitationQueryParser
     private static string Fold(string value) => new string(value.Normalize(System.Text.NormalizationForm.FormD).Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray()).ToLowerInvariant().Trim().TrimEnd('.');
     public Citation? Parse(string query)
     {
-        foreach (Match match in Regex.Matches(query, @"(?=\b(?<book>(?:[1-3]\s*)?[\p{L}. ]+?)\s+(?<chapter>\d{1,3})\s*:\s*(?<start>\d{1,3})(?:\s*[-–]\s*(?<end>\d{1,3}))?(?![\p{L}\p{N}–-]))", RegexOptions.CultureInvariant))
+        if (string.IsNullOrWhiteSpace(query) || query.Length > SearchQueryText.MaxLength || SearchQueryText.HasUnsupportedControlCharacters(query)) return null;
+        string normalized;
+        try { normalized = query.Normalize(System.Text.NormalizationForm.FormC); }
+        catch (ArgumentException) { return null; }
+        // Only ASCII citation numbers are canonical. A malformed range must not fall back to its first verse.
+        const string pattern = @"(?=\b(?<book>(?:[1-3]\s*)?[\p{L}. ]+?)\s+(?<chapter>[0-9]{1,3})\s*:\s*(?<start>[0-9]{1,3})(?:\s*[-\u2013\u2014]\s*(?<end>[0-9]{1,3}))?(?![\p{L}\p{N}\p{M}\-\u2013\u2014]|\s*[-\u2013\u2014]\s*(?:\p{N}|$)))";
+        foreach (Match match in Regex.Matches(normalized, pattern, RegexOptions.CultureInvariant))
         {
             if (!Books.TryGetValue(Fold(match.Groups["book"].Value), out var book)) continue;
-            var chapter = int.Parse(match.Groups["chapter"].Value); var start = int.Parse(match.Groups["start"].Value);
-            var end = match.Groups["end"].Success ? int.Parse(match.Groups["end"].Value) : start;
+            var chapter = int.Parse(match.Groups["chapter"].Value, CultureInfo.InvariantCulture);
+            var start = int.Parse(match.Groups["start"].Value, CultureInfo.InvariantCulture);
+            var end = match.Groups["end"].Success ? int.Parse(match.Groups["end"].Value, CultureInfo.InvariantCulture) : start;
             if (chapter < 1 || start < 1 || end < start || end - start > 100) return null;
             return new Citation(book.Book, chapter, start, end, book.Name);
         }

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Threading.RateLimiting;
+using CorpusLens.Core;
 using CorpusLens.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -12,7 +13,7 @@ namespace CorpusLens.Api;
 public static class ApiHardening
 {
     public const string CorsPolicy = "frontend";
-    public const int MaxQueryLength = 500;
+    public const int MaxQueryLength = SearchQueryText.MaxLength;
     public const int MaxEditionLength = 100;
     public const long MaxSearchBodyBytes = 16 * 1024;
     private static readonly string[] Modes = ["Hybrid", "Lexical", "Semantic"];
@@ -131,6 +132,7 @@ public static class ApiHardening
         if (request is null) { errors["body"] = ["A JSON request body is required."]; return errors; }
         if (string.IsNullOrWhiteSpace(request.Query)) errors["query"] = ["Query is required."];
         else if (request.Query.Length > MaxQueryLength) errors["query"] = [$"Query must be at most {MaxQueryLength} characters."];
+        else if (SearchQueryText.HasUnsupportedControlCharacters(request.Query)) errors["query"] = ["Query contains an unsupported control character."];
         if (request.Language is not ("E" or "S")) errors["language"] = ["Language must be E or S."];
         if (request.Edition is { Length: > MaxEditionLength }) errors["edition"] = [$"Edition must be at most {MaxEditionLength} characters."];
         if (request.Limit is < 1 or > 50) errors["limit"] = ["Limit must be between 1 and 50."];

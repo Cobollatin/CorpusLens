@@ -71,9 +71,10 @@ public sealed class QueryNormalizer
 {
     public string Normalize(string query, string language)
     {
+        if (SearchQueryText.HasUnsupportedControlCharacters(query)) throw new ArgumentException("Query contains an unsupported control character.");
         var normalized = query.Normalize(NormalizationForm.FormC).Trim();
         normalized = string.Join(" ", normalized.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if (normalized.Length is 0 or > 500) throw new ArgumentException("Query must contain 1 to 500 characters.");
+        if (normalized.Length is 0 or > SearchQueryText.MaxLength) throw new ArgumentException("Query must contain 1 to 500 characters.");
         return normalized.ToLower(System.Globalization.CultureInfo.GetCultureInfo(language));
     }
     public string CacheKey(string normalized, string language) => Hashes.Sha256($"{CorpusVersions.Normalization}|text-embedding-3-large|1024|{language}|{normalized}");

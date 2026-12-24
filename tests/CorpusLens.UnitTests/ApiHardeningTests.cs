@@ -72,6 +72,7 @@ public class ApiHardeningTests : IDisposable
     {
         "{}",
         "{\"query\":\"\",\"language\":\"E\"}",
+        "{\"query\":\"sample\\u0000signal\",\"language\":\"E\"}",
         "{\"query\":\"   \",\"language\":\"E\"}",
         "{\"query\":\"" + new string('a', 501) + "\",\"language\":\"E\"}",
         "{\"query\":\"love\",\"language\":\"X\"}",
@@ -102,6 +103,7 @@ public class ApiHardeningTests : IDisposable
     [InlineData("/api/v1/chapters/E/1/0")]
     [InlineData("/api/v1/citations")]
     [InlineData("/api/v1/citations?query=")]
+    [InlineData("/api/v1/citations?query=sample%00signal")]
     public async Task InvalidGetReturnsProblemDetails(string url)
     {
         using var factory = Factory(new Harness());
