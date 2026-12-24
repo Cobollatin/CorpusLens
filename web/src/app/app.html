@@ -7,17 +7,44 @@
         <span>|</span>
         <a href="/es" [attr.aria-current]="language === 'S' ? 'page' : null">ES</a>
       </nav>
-      <button class="theme-toggle" type="button" (click)="toggleTheme()" [attr.aria-label]="t.theme" [attr.aria-pressed]="dark" [attr.title]="t.theme">{{ dark ? '☀' : '☾' }}</button>
+      <button
+        class="theme-toggle"
+        type="button"
+        (click)="toggleTheme()"
+        [attr.aria-label]="t.theme"
+        [attr.aria-pressed]="dark"
+        [attr.title]="t.theme"
+      >
+        {{ dark ? '☀' : '☾' }}
+      </button>
     </div>
   </header>
   <form class="search-panel" (ngSubmit)="search()" role="search">
     <label class="visually-hidden" for="query">{{ t.label }}</label>
     <div class="search-row">
-      <input #searchInput id="query" name="query" [(ngModel)]="query" type="search" [placeholder]="t.placeholder" [attr.aria-label]="t.label" maxlength="500" (keydown.escape)="clear()">
-      <button type="submit" [attr.aria-label]="loading ? t.searching : t.search" [disabled]="loading || !query.trim()">{{ loading ? t.searching : t.search }}</button>
+      <input
+        #searchInput
+        id="query"
+        name="query"
+        [(ngModel)]="query"
+        type="search"
+        [placeholder]="t.placeholder"
+        [attr.aria-label]="t.label"
+        maxlength="500"
+        (keydown.escape)="clear()"
+      />
+      <button
+        type="submit"
+        [attr.aria-label]="loading ? t.searching : t.search"
+        [disabled]="loading || !query.trim()"
+      >
+        {{ loading ? t.searching : t.search }}
+      </button>
     </div>
     <div class="examples">
-      <button type="button" *ngFor="let example of t.examples" (click)="searchExample(example)">{{ example }}</button>
+      <button type="button" *ngFor="let example of t.examples" (click)="searchExample(example)">
+        {{ example }}
+      </button>
     </div>
   </form>
   <p class="error" *ngIf="error" role="alert" aria-live="assertive">{{ error }}</p>
@@ -25,14 +52,27 @@
     <div class="lexical-fallback" *ngIf="response.degradedToLexicalOnly" role="status">
       {{ t.lexicalFallback }}
     </div>
-    <p class="result-count">{{ response.results.length }} {{ response.results.length === 1 ? t.oneResult : t.results }}</p>
+    <p class="result-count">
+      {{ response.results.length }} {{ response.results.length === 1 ? t.oneResult : t.results }}
+    </p>
     <p class="empty" *ngIf="!response.results.length">{{ t.empty }}</p>
     <article class="card" *ngFor="let result of response.results">
       <h2>{{ result.reference }}</h2>
       <p class="section" *ngIf="result.section">{{ result.section }}</p>
-      <div class="verse" *ngFor="let verse of result.verses" [class.primary]="verse.isPrimaryHighlight">
-        <span class="number">{{ verse.number }}</span><p>{{ verse.text }}</p>
-        <div class="links"><a *ngIf="verse.jwLink" [href]="verse.jwLink" target="_blank" rel="noopener noreferrer">JW.org ↗</a><a *ngIf="verse.wolLink" [href]="verse.wolLink" target="_blank" rel="noopener noreferrer">WOL ↗</a></div>
+      <div
+        class="verse"
+        *ngFor="let verse of result.verses"
+        [class.primary]="verse.isPrimaryHighlight"
+      >
+        <span class="number">{{ verse.number }}</span>
+        <p>{{ verse.text }}</p>
+        <div class="links">
+          <a *ngIf="verse.jwLink" [href]="verse.jwLink" target="_blank" rel="noopener noreferrer"
+            >JW.org ↗</a
+          ><a *ngIf="verse.wolLink" [href]="verse.wolLink" target="_blank" rel="noopener noreferrer"
+            >WOL ↗</a
+          >
+        </div>
       </div>
     </article>
   </section>

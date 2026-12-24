@@ -11,10 +11,7 @@ describe('App Component', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting()
-      ]
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(App);
@@ -90,11 +87,21 @@ describe('App Component', () => {
       const input = fixture.nativeElement.querySelector('input#query') as HTMLInputElement;
       vi.spyOn(input, 'focus');
 
-      const ctrlEvent = new KeyboardEvent('keydown', { key: '/', ctrlKey: true, bubbles: true, cancelable: true });
+      const ctrlEvent = new KeyboardEvent('keydown', {
+        key: '/',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
       window.dispatchEvent(ctrlEvent);
       expect(input.focus).not.toHaveBeenCalled();
 
-      const metaEvent = new KeyboardEvent('keydown', { key: '/', metaKey: true, bubbles: true, cancelable: true });
+      const metaEvent = new KeyboardEvent('keydown', {
+        key: '/',
+        metaKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
       window.dispatchEvent(metaEvent);
       expect(input.focus).not.toHaveBeenCalled();
     });
@@ -103,14 +110,20 @@ describe('App Component', () => {
       component.query = 'John 3:16';
       fixture.detectChanges();
 
-      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
       window.dispatchEvent(event);
 
       expect(component.query).toBe('');
     });
 
     it('should reflect theme state in aria-label and aria-pressed attributes', () => {
-      const toggle = fixture.nativeElement.querySelector('button.theme-toggle') as HTMLButtonElement;
+      const toggle = fixture.nativeElement.querySelector(
+        'button.theme-toggle',
+      ) as HTMLButtonElement;
       expect(toggle.getAttribute('aria-label')).toBe(component.t.theme);
       expect(toggle.getAttribute('aria-pressed')).toBe(component.dark ? 'true' : 'false');
 
@@ -158,10 +171,17 @@ describe('App Component', () => {
         results: [
           {
             reference: 'Genesis 1:1',
-            verses: [{ id: 'E:01001001', number: 1, text: 'In the beginning...', isPrimaryHighlight: true }]
-          }
+            verses: [
+              {
+                id: 'E:01001001',
+                number: 1,
+                text: 'In the beginning...',
+                isPrimaryHighlight: true,
+              },
+            ],
+          },
         ],
-        degradedToLexicalOnly: true
+        degradedToLexicalOnly: true,
       };
       fixture.detectChanges();
 
@@ -175,7 +195,7 @@ describe('App Component', () => {
       component.language = 'S';
       component.response = {
         results: [],
-        degradedToLexicalOnly: true
+        degradedToLexicalOnly: true,
       };
       fixture.detectChanges();
 
@@ -189,10 +209,17 @@ describe('App Component', () => {
         results: [
           {
             reference: 'John 3:16',
-            verses: [{ id: 'E:43003016', number: 16, text: 'For God loved the world...', isPrimaryHighlight: true }]
-          }
+            verses: [
+              {
+                id: 'E:43003016',
+                number: 16,
+                text: 'For God loved the world...',
+                isPrimaryHighlight: true,
+              },
+            ],
+          },
         ],
-        degradedToLexicalOnly: false
+        degradedToLexicalOnly: false,
       };
       fixture.detectChanges();
 
@@ -273,7 +300,7 @@ describe('App Component', () => {
       req.flush('Too many requests', {
         status: 429,
         statusText: 'Too Many Requests',
-        headers: { 'Retry-After': '30' }
+        headers: { 'Retry-After': '30' },
       });
       fixture.detectChanges();
 
@@ -289,7 +316,7 @@ describe('App Component', () => {
       req.flush('Demasiadas solicitudes', {
         status: 429,
         statusText: 'Too Many Requests',
-        headers: { 'Retry-After': '15' }
+        headers: { 'Retry-After': '15' },
       });
       fixture.detectChanges();
 
@@ -351,9 +378,16 @@ describe('App Component', () => {
           {
             reference: 'Proverbs 12:25',
             section: 'Wisdom',
-            verses: [{ id: 'E:20012025', number: 25, text: 'Anxiety in a man’s heart weighs it down...', isPrimaryHighlight: true }]
-          }
-        ]
+            verses: [
+              {
+                id: 'E:20012025',
+                number: 25,
+                text: 'Anxiety in a man’s heart weighs it down...',
+                isPrimaryHighlight: true,
+              },
+            ],
+          },
+        ],
       });
       fixture.detectChanges();
 

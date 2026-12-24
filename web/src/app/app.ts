@@ -67,8 +67,8 @@ export const copy: Record<'E' | 'S', AppCopy> = {
       'why does God allow suffering',
       'parable of the prodigal son',
       'John 3:16',
-      'Romans 8:31-39'
-    ]
+      'Romans 8:31-39',
+    ],
   },
   S: {
     placeholder: 'Buscar por significado, palabras o versículo (ej. Juan 3:16)...',
@@ -78,10 +78,12 @@ export const copy: Record<'E' | 'S', AppCopy> = {
     oneResult: 'resultado',
     empty: 'No se encontraron pasajes. Prueba otra frase o referencia.',
     error: 'La búsqueda no está disponible. Comprueba la conexión con la API.',
-    networkError: 'Error de red o tiempo de espera agotado. Comprueba tu conexión e inténtalo de nuevo.',
+    networkError:
+      'Error de red o tiempo de espera agotado. Comprueba tu conexión e inténtalo de nuevo.',
     rateLimit: 'Demasiadas solicitudes. Espera un momento antes de volver a intentarlo.',
     rateLimitWithSeconds: (s) => `Demasiadas solicitudes. Vuelve a intentarlo en ${s} segundos.`,
-    lexicalFallback: 'La búsqueda semántica no está disponible temporalmente. Mostrando resultados por palabras clave.',
+    lexicalFallback:
+      'La búsqueda semántica no está disponible temporalmente. Mostrando resultados por palabras clave.',
     label: 'Buscar en la Biblia',
     theme: 'Cambiar entre tema claro y oscuro',
     clear: 'Borrar búsqueda',
@@ -90,9 +92,9 @@ export const copy: Record<'E' | 'S', AppCopy> = {
       'por qué permite Dios el sufrimiento',
       'parábola del hijo pródigo',
       'Juan 3:16',
-      'Romanos 8:31-39'
-    ]
-  }
+      'Romanos 8:31-39',
+    ],
+  },
 };
 
 /** Strict locale routing: only `/es` or `/es/...` selects Spanish; everything else (incl. `/escape`) is English. */
@@ -104,15 +106,17 @@ export function languageFromPath(pathname: string): 'E' | 'S' {
   selector: 'app-root',
   imports: [CommonModule, FormsModule],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {
   private readonly http = inject(HttpClient);
-  readonly api = (globalThis as { CORPUSLENS_API_BASE_URL?: string }).CORPUSLENS_API_BASE_URL || '/api/v1';
+  readonly api =
+    (globalThis as { CORPUSLENS_API_BASE_URL?: string }).CORPUSLENS_API_BASE_URL || '/api/v1';
   language: 'E' | 'S' = languageFromPath(typeof location !== 'undefined' ? location.pathname : '/');
 
   constructor() {
-    if (typeof document !== 'undefined') document.documentElement.lang = this.language === 'S' ? 'es' : 'en';
+    if (typeof document !== 'undefined')
+      document.documentElement.lang = this.language === 'S' ? 'es' : 'en';
   }
 
   get t(): AppCopy {
@@ -171,31 +175,36 @@ export class App {
     if (!this.query.trim() || this.loading) return;
     this.loading = true;
     this.error = '';
-    this.http.post<SearchResponse>(`${this.api}/search`, {
-      query: this.query,
-      language: this.language,
-      edition: null,
-      limit: 10,
-      mode: 'Hybrid'
-    })
-    .pipe(timeout(15000))
-    .subscribe({
-      next: response => {
-        this.response = response;
-        this.loading = false;
-      },
-      error: error => {
-        if (error?.status === 429) {
-          const retry = error?.headers?.get?.('Retry-After') || error?.error?.retryAfter;
-          this.error = retry ? this.t.rateLimitWithSeconds(retry) : this.t.rateLimit;
-        } else if (error?.status === 0 || error?.status === 504 || error?.name === 'TimeoutError') {
-          this.error = this.t.networkError;
-        } else {
-          // Server messages are English-only; never leak them into the Spanish UI.
-          this.error = (this.language === 'E' && error?.error?.error) || this.t.error;
-        }
-        this.loading = false;
-      }
-    });
+    this.http
+      .post<SearchResponse>(`${this.api}/search`, {
+        query: this.query,
+        language: this.language,
+        edition: null,
+        limit: 10,
+        mode: 'Hybrid',
+      })
+      .pipe(timeout(15000))
+      .subscribe({
+        next: (response) => {
+          this.response = response;
+          this.loading = false;
+        },
+        error: (error) => {
+          if (error?.status === 429) {
+            const retry = error?.headers?.get?.('Retry-After') || error?.error?.retryAfter;
+            this.error = retry ? this.t.rateLimitWithSeconds(retry) : this.t.rateLimit;
+          } else if (
+            error?.status === 0 ||
+            error?.status === 504 ||
+            error?.name === 'TimeoutError'
+          ) {
+            this.error = this.t.networkError;
+          } else {
+            // Server messages are English-only; never leak them into the Spanish UI.
+            this.error = (this.language === 'E' && error?.error?.error) || this.t.error;
+          }
+          this.loading = false;
+        },
+      });
   }
 }
