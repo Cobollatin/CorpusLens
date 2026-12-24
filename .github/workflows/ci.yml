@@ -34,3 +34,7 @@ jobs:
         run: docker compose -f compose.verify.yaml build gate
       - name: Run every gate with no network
         run: docker compose -f compose.verify.yaml run --rm -T gate
+      - name: Build the synthetic browser verifier
+        run: docker compose -f compose.verify.yaml build web-e2e
+      - name: Run browser interactions and accessibility without network
+        run: docker compose -f compose.verify.yaml run --rm -T web-e2e

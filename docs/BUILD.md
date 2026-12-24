@@ -57,3 +57,13 @@ This repository is public, so `tools/quality/public-hygiene.mjs` refuses keys an
 - A deliberate exception goes in `public-hygiene.allow.json` with a reason. It covers one value in one file. An exception that is no longer needed fails the gate.
 - To check for terms that must not be written here at all, put them in a file outside the repository, one per line, and set `CORPUSLENS_HYGIENE_DENYLIST` to its path.
 - Removing a secret in a later commit does not help once it is pushed. Replace the secret first.
+
+## Browser interaction and accessibility
+
+The existing Bazel targets remain the frontend and backend build/test gates. The CI workflow also runs a separate network-disabled Docker browser gate that exercises the built website at desktop and phone viewports in both supported languages and themes:
+
+```sh
+docker compose -f compose.verify.yaml run --build --rm web-e2e
+```
+
+The browser tests provide only local synthetic search responses and check interactions, accessibility, and horizontal overflow. They do not use a database, API provider, or real corpus. Screenshots are not committed.

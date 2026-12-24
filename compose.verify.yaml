@@ -31,3 +31,11 @@ services:
     network_mode: none
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+  web-e2e:
+    build:
+      context: ./web
+      target: e2e
+    shm_size: 512m
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

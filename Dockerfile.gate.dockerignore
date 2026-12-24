@@ -19,3 +19,5 @@ data/spend
 **/dist
 **/node_modules
 **/obj
+**/test-results
+**/playwright-report

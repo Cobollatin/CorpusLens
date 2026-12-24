@@ -5,7 +5,7 @@
   --input: #fff;
   --chip: #f4f7f2;
   --text: #17312e;
-  --muted: #667a73;
+  --muted: #4f655d;
   --border: #d8dfd9;
   --link: #28594e;
   --accent: #28594e;
@@ -33,6 +33,18 @@
   --shadow: #0005;
   --error-bg: #4b2828;
   --error-text: #ffd6ce;
+}
+:root,
+:root[data-theme='dark'] {
+  /* Map Material system roles to the same product palette in either theme. */
+  --mat-sys-primary: var(--accent);
+  --mat-sys-on-primary: var(--accent-text);
+  --mat-sys-primary-container: var(--chip);
+  --mat-sys-on-primary-container: var(--text);
+  --mat-sys-surface: var(--surface);
+  --mat-sys-on-surface: var(--text);
+  --mat-sys-on-surface-variant: var(--muted);
+  --mat-sys-outline: var(--muted);
 }
 html {
   background: var(--bg);

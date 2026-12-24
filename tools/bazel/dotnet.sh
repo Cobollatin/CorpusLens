@@ -24,7 +24,7 @@ case $1 in
   test)
     dotnet restore CorpusLens.sln --locked-mode
     dotnet build CorpusLens.sln "${build[@]}"
-    dotnet test CorpusLens.sln --configuration Release --no-build --no-restore
+    dotnet test CorpusLens.sln --configuration Release --no-build --no-restore --disable-build-servers -m:1
     ;;
   publish-api)
     api=src/CorpusLens.Api/CorpusLens.Api.csproj
