@@ -7,10 +7,11 @@ CorpusLens is a source-neutral multilingual corpus search system. Phase 2 extrac
 ## Local checks
 
 ```text
-docker compose -f compose.verify.yaml build test web
-docker compose -f compose.verify.yaml run --rm -T test
-docker compose -f compose.verify.yaml run --rm -T web
+docker compose -f compose.verify.yaml run --build --rm gate
+git config core.hooksPath .githooks
 ```
+
+The first command runs every gate through Bazel, as CI does. The second turns on the Git hooks for this clone. See [build and quality gates](docs/BUILD.md) and [continuous deployment](docs/DEPLOYMENT.md), which is off until it is configured.
 
 ## NWT snapshots
 
@@ -30,6 +31,7 @@ Runtime configuration uses `ConnectionStrings__Oracle`, `TNS_ADMIN` (wallet dire
 ## Operations
 
 The ops runbook in [deploy/oci/README.md](deploy/oci/README.md) covers manual deploys (Vercel frontend; OCI A1 backend via `deploy-to-a1.ps1`, `docker-compose.oci.yml`, and the `Caddyfile` reverse proxy), redeploying updates, re-running the Phase 6 embedding backfill (`batch-export`/`batch-submit`/`batch-status`/`batch-import`, `phase6-verify`, `phase6-index`, and the `direct-backfill` alternative), rotating the OpenAI key, restoring the ADB wallet, and the `ops-check` Worker monitoring command (`Corpus__StatePath` spend ledger, `CORPUSLENS_ALLOW_ORACLE_CONNECT` database-probe gate, and its known limits). Secrets — OpenAI key, ADB wallet, `.env`, passwords — are referenced by path only and are never read, printed, or committed.
+
 The verification containers have no runtime network access. See [stack decisions](docs/STACK-DECISIONS.md). The web build uses the existing Vercel output directory and SPA rewrites; the verification-only branch does not automatically deploy.
 
 For an externally maintained dependency policy, supply the trusted checker/policy directory and the trusted exceptions directory as separate named Docker build contexts. These files are not stored in or fetched by the public repository:

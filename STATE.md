@@ -21,6 +21,7 @@ Last updated: 2026-11-27 (Sunday Review Release Candidate `feat/sunday-review-rc
 - 2026-10-27 source EPUBs: 31,078 English / 31,062 Spanish nonempty verses; audit manifest committed at `data/manifests/nwt-audit-manifest.json`.
 - Local checks: `git status --short`, `dotnet test tests/CorpusLens.UnitTests` (136 tests passed, 0 failed, 0 skipped), `cd web && npm run build` (passing cleanly).
 - 2026-12-24 (TD-06): `web/` moved from the Angular CLI with Karma/Jasmine to an Nx workspace with Vitest, angular-eslint and a Prettier check. Angular stays on 20.3. `cd web && npm run check` passes format check, lint, typecheck, 23 unit tests and the production build.
+- 2026-12-24 (CS-D9): Bazel 9.4.0 drives the Nx and MSBuild targets, with Git hooks, a public hygiene scan and a CD workflow. The Docker gate passes with no network: 136 .NET tests, 23 web tests, and the tests of the hooks and release scripts. CD is off and has never released anything.
 
 ## Operational entry points
 
