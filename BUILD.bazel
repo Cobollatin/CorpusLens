@@ -1,0 +1,158 @@
+"""Every build and check of this repository.
+
+    bazel test //:check                 all gates
+    bazel test //:web //:dotnet_test    some gates
+    bazel build //:release              the web bundle and the published API
+
+See docs/BUILD.md.
+"""
+
+load("//tools/bazel:defs.bzl", "workspace_archive", "workspace_test")
+
+package(default_visibility = ["//visibility:private"])
+
+exports_files(["web/package-lock.json"])
+
+# Inputs -------------------------------------------------------------------------------------------
+
+filegroup(
+    name = "web_sources",
+    srcs = glob(["web/**"]) + ["//tools/bazel:web.sh"],
+)
+
+filegroup(
+    name = "dotnet_sources",
+    srcs = glob(
+        [
+            "src/**",
+            "tests/**",
+        ],
+    ) + [
+        ".gitattributes",
+        "CorpusLens.sln",
+        "//tools/bazel:dotnet.sh",
+    ],
+)
+
+filegroup(
+    name = "all_files",
+    srcs = glob(
+        ["**"],
+        exclude = ["bazel-*"],  # Bazel's own links to its output
+    ) + ["//tools/bazel:all_files"],
+)
+
+# Web: the Nx targets in web/project.json ----------------------------------------------------------
+
+[
+    workspace_test(
+        name = "web_" + target.replace("-", "_"),
+        size = "medium",
+        srcs = [":web_sources"],
+        command = [
+            "tools/bazel/web.sh",
+            target,
+        ],
+        tags = ["web"],
+    )
+    for target in [
+        "format-check",
+        "lint",
+        "typecheck",
+        "test",
+    ]
+]
+
+workspace_archive(
+    name = "web_bundle",
+    srcs = [":web_sources"],
+    command = [
+        "tools/bazel/web.sh",
+        "build",
+    ],
+)
+
+# .NET: MSBuild on CorpusLens.sln ------------------------------------------------------------------
+
+[
+    workspace_test(
+        name = "dotnet_" + step,
+        size = "large",
+        srcs = [":dotnet_sources"],
+        command = [
+            "tools/bazel/dotnet.sh",
+            step,
+        ],
+        tags = ["dotnet"],
+    )
+    for step in [
+        "format",
+        "test",
+    ]
+]
+
+workspace_archive(
+    name = "api_publish",
+    srcs = [":dotnet_sources"],
+    command = [
+        "tools/bazel/dotnet.sh",
+        "publish-api",
+    ],
+)
+
+# The repository itself: public hygiene, hooks, scripts and workflows -------------------------------
+
+[
+    workspace_test(
+        name = step.replace("-", "_"),
+        size = "small",
+        srcs = [":all_files"],
+        command = [
+            "tools/bazel/repo.sh",
+            step,
+        ],
+        tags = ["repo"],
+    )
+    for step in [
+        "hygiene",
+        "hygiene-tests",
+        "hook-tests",
+        "deploy-tests",
+        "scripts",
+        "workflows",
+    ]
+]
+
+# Entry points -------------------------------------------------------------------------------------
+
+test_suite(
+    name = "web",
+    tags = ["web"],
+)
+
+test_suite(
+    name = "dotnet",
+    tags = ["dotnet"],
+)
+
+test_suite(
+    name = "repo",
+    tags = ["repo"],
+)
+
+test_suite(
+    name = "check",
+    tests = [
+        ":dotnet",
+        ":repo",
+        ":web",
+    ],
+)
+
+filegroup(
+    name = "release",
+    srcs = [
+        ":api_publish",
+        ":web_bundle",
+    ],
+)

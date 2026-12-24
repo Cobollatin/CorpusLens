@@ -1,0 +1,36 @@
+[
+  {
+    "rule": "local-path",
+    "path": "README.md",
+    "match": "C:\\path\\",
+    "reason": "Placeholder in a usage example."
+  },
+  {
+    "rule": "private-address",
+    "path": "tests/CorpusLens.UnitTests/ApiHardeningTests.cs",
+    "match": "10.0.0.5",
+    "reason": "Made-up proxy address for the forwarded header tests."
+  },
+  {
+    "rule": "private-address",
+    "path": "tests/CorpusLens.UnitTests/ApiHardeningTests.cs",
+    "match": "10.0.0.0",
+    "reason": "Invalid network value that the tests expect to be refused."
+  },
+  {
+    "rule": "local-path",
+    "path": "tests/CorpusLens.UnitTests/ApiHardeningTests.cs",
+    "match": "C:\\\\secret\\",
+    "reason": "Made-up path that the tests expect to be hidden from API errors."
+  },
+  {
+    "rule": "local-path",
+    "path": "tools/quality/public-hygiene.allow.json",
+    "reason": "This list repeats the values it allows."
+  },
+  {
+    "rule": "private-address",
+    "path": "tools/quality/public-hygiene.allow.json",
+    "reason": "This list repeats the values it allows."
+  }
+]

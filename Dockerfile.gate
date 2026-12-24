@@ -1,0 +1,45 @@
+# Every gate in one image: Bazel, Node and the .NET SDK, with the locked packages already inside.
+# It runs as a non-root user and needs no network. It is not a deployment image.
+ARG BAZEL_IMAGE=gcr.io/bazel-public/bazel:9.4.0@sha256:3a32c5bd5670655b2b6d582abfcd6c41c79116f1662a0d1d4c405b3b9ac774d8
+ARG NODE_IMAGE=node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+ARG ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+ARG DOTNET_SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:8.0-bookworm-slim@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+
+FROM ${BAZEL_IMAGE} AS bazel
+FROM ${NODE_IMAGE} AS node
+FROM ${ACTIONLINT_IMAGE} AS actionlint
+
+FROM ${DOTNET_SDK_IMAGE}
+COPY --from=bazel /usr/local/bin/bazel /usr/local/bin/
+COPY --from=actionlint /usr/local/bin/actionlint /usr/local/bin/shellcheck /usr/local/bin/
+COPY --from=node /usr/local/bin/node /usr/local/bin/
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && install --directory --owner=app --group=app /repo /deps
+
+ENV CORPUSLENS_NODE_MODULES=/deps/web/node_modules \
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    DOTNET_NOLOGO=1 \
+    NUGET_PACKAGES=/deps/nuget \
+    USER=app
+USER app
+
+# Locked packages, in layers that change only when a lock file changes.
+WORKDIR /deps/web
+COPY --chown=app:app web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund && npm cache clean --force
+WORKDIR /deps/solution
+COPY --chown=app:app CorpusLens.sln ./
+COPY --chown=app:app src/CorpusLens.Core/*.csproj src/CorpusLens.Core/packages.lock.json src/CorpusLens.Core/
+COPY --chown=app:app src/CorpusLens.Infrastructure/*.csproj src/CorpusLens.Infrastructure/packages.lock.json src/CorpusLens.Infrastructure/
+COPY --chown=app:app src/CorpusLens.Api/*.csproj src/CorpusLens.Api/packages.lock.json src/CorpusLens.Api/
+COPY --chown=app:app src/CorpusLens.Worker/*.csproj src/CorpusLens.Worker/packages.lock.json src/CorpusLens.Worker/
+COPY --chown=app:app tests/CorpusLens.UnitTests/*.csproj tests/CorpusLens.UnitTests/packages.lock.json tests/CorpusLens.UnitTests/
+RUN dotnet restore CorpusLens.sln --locked-mode && dotnet build-server shutdown
+
+# Loading the targets once stores Bazel's own modules, which MODULE.bazel.lock pins by hash.
+WORKDIR /repo
+COPY --chown=app:app . .
+RUN bazel build --config=ci --nobuild //:check //:release && bazel shutdown
+
+CMD ["bazel", "test", "--config=ci", "//:check", "//:release"]

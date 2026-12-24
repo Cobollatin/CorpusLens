@@ -1,0 +1,12 @@
+"""CorpusLens root module.
+
+Bazel is the single entry point for every build and check. It drives the existing Nx workspace in
+web/ and the MSBuild solution. It does not replace them, so there is no per-project BUILD file.
+"""
+
+module(name = "corpuslens")
+
+# Finds Node, .NET and the locked dependency folders on this machine. No Bazel rule sets are
+# downloaded: the rules in tools/bazel are small and have no dependencies.
+host_tools = use_extension("//tools/bazel:host_tools.bzl", "host_tools")
+use_repo(host_tools, "host_tools")

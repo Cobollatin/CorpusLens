@@ -1,5 +1,17 @@
 # Build dependencies in Docker; run application verification with no network.
+# "gate" runs everything through Bazel, as CI and the pre-push hook do. "test" and "web" run one half.
 services:
+  gate:
+    build:
+      context: .
+      dockerfile: Dockerfile.gate
+      # Without a value, an argument is taken from the shell if it is set there. A network with a
+      # proxy or a mirror can use this to replace a base image. CI sets none.
+      args: [BAZEL_IMAGE, NODE_IMAGE, ACTIONLINT_IMAGE, DOTNET_SDK_IMAGE]
+      network: ${CORPUSLENS_BUILD_NETWORK:-default}
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
   test:
     build:
       context: .

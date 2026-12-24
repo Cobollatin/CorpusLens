@@ -1,0 +1,21 @@
+# The gate reads the whole repository, so only build output and private local files stay out.
+.git
+.ralph
+.bazelrc.user
+bazel-*
+data/batch
+data/raw
+data/snapshots
+data/spend
+**/.angular
+**/.env*
+!deploy/oci/.env.example
+**/.nx
+**/.vercel
+**/Wallet_*
+**/*.epub
+**/bin
+**/coverage
+**/dist
+**/node_modules
+**/obj

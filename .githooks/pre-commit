@@ -1,0 +1,46 @@
+#!/bin/sh
+# Fast checks on exactly what is being committed. Turn the hooks on once per clone with:
+#   git config core.hooksPath .githooks
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+staged() { git diff --cached --name-only --diff-filter=ACMR -- "$@"; }
+skipped() { echo "pre-commit: skipped $1. The pre-push gate runs it." >&2; }
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: Node 22 is required for the public hygiene check." >&2
+  exit 1
+fi
+node tools/quality/public-hygiene.mjs --staged
+
+web=$(staged web)
+dotnet=$(staged '*.cs')
+[ -n "$web$dotnet" ] || exit 0
+
+# Check a copy of the index, not the working tree, so unstaged edits cannot hide a problem. The copy
+# is below web/ so that it finds web/node_modules. Git, Nx and Bazel all ignore this folder.
+mkdir -p web/.nx
+copy=$(mktemp -d web/.nx/staged.XXXXXX)
+trap 'rm -rf "$root/$copy"' EXIT
+git checkout-index --all --prefix="$copy/"
+
+if [ -n "$web" ]; then
+  if [ -d web/node_modules ]; then
+    (
+      cd "$copy/web"
+      node "$root/web/node_modules/prettier/bin/prettier.cjs" --check --log-level warn .
+      node "$root/web/node_modules/eslint/bin/eslint.js" --max-warnings 0 .
+    )
+  else
+    skipped "the web format check and lint: run npm ci in web/"
+  fi
+fi
+
+if [ -n "$dotnet" ]; then
+  if command -v dotnet >/dev/null 2>&1; then
+    (cd "$copy" && dotnet format whitespace . --folder --verify-no-changes --include src/ tests/)
+  else
+    skipped "the C# format check: dotnet is not installed"
+  fi
+fi

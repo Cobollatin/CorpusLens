@@ -22,3 +22,7 @@ ewallet.p12
 tnsnames.ora
 sqlnet.ora
 *.jsonl
+.vercel/
+/bazel-*
+/.bazelrc.user
+/web/.nx/

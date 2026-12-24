@@ -1,0 +1,37 @@
+#!/bin/sh
+# Runs every gate in Docker on the exact commits being pushed, not on the working tree.
+# Git passes one line per ref: <local ref> <local id> <remote ref> <remote id>
+set -eu
+
+remote=$1
+zero=$(git hash-object --stdin </dev/null | tr '0-9a-f' '0')
+cd "$(git rev-parse --show-toplevel)"
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/corpuslens-push.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+
+checked=" "
+while read -r _ local_id _ remote_id; do
+  [ "$local_id" != "$zero" ] || continue # A deleted branch has nothing to check.
+  commit=$(git rev-parse "$local_id^{commit}")
+
+  # Every commit that becomes public is checked, because history keeps a removed secret.
+  if [ "$remote_id" != "$zero" ] && git cat-file -e "$remote_id^{commit}" 2>/dev/null; then
+    node tools/quality/public-hygiene.mjs --range "$commit" --not "$remote_id" "--remotes=$remote"
+  else
+    node tools/quality/public-hygiene.mjs --range "$commit" --not "--remotes=$remote"
+  fi
+
+  case $checked in *" $commit "*) continue ;; esac
+  checked="$checked$commit "
+
+  if ! docker info >/dev/null 2>&1; then
+    echo "pre-push: Docker is not running, so the gates cannot run. Start it and push again." >&2
+    exit 1
+  fi
+  mkdir "$work/$commit"
+  git archive "$commit" | tar -xf - -C "$work/$commit"
+  echo "pre-push: running every gate on $commit" >&2
+  docker compose --file "$work/$commit/compose.verify.yaml" --project-name corpuslens-push \
+    run --build --rm -T gate </dev/null
+done

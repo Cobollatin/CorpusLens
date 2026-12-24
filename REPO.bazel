@@ -1,0 +1,20 @@
+"""Folders that Bazel never reads. They hold build output, dependencies or local data."""
+
+ignore_directories([
+    ".git",
+    ".ralph",
+    "**/.angular",
+    "**/.nx",
+    "**/.vercel",
+    "**/.vs",
+    "**/bin",
+    "**/coverage",
+    "**/dist",
+    "**/node_modules",
+    "**/obj",
+    "bazel-*",
+    "data/batch",
+    "data/raw",
+    "data/snapshots",
+    "data/spend",
+])

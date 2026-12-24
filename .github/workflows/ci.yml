@@ -1,41 +1,36 @@
 name: CI
+# A push to main runs these gates through the CD workflow.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - 'web/**'
-      - 'CorpusLens.sln'
-      - 'Dockerfile*'
-      - '.dockerignore'
-      - 'compose.verify.yaml'
-      - '.github/workflows/ci.yml'
   pull_request:
     branches: [main]
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - 'web/**'
-      - 'CorpusLens.sln'
-      - 'Dockerfile*'
-      - '.dockerignore'
-      - 'compose.verify.yaml'
-      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # The CD workflow calls this one, so the name of the caller keeps their runs apart.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  gates:
+    name: Quality gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: Build verification images
-        run: docker compose -f compose.verify.yaml build test web
-      - name: Verify .NET
-        run: docker compose -f compose.verify.yaml run --rm -T test
-      - name: Verify web
-        run: docker compose -f compose.verify.yaml run --rm -T web
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The gate image leaves out files such as .env, so names are checked here, on what Git tracks.
+      - name: Check the tracked files for private material
+        run: node tools/quality/public-hygiene.mjs --tracked
+      - name: Check every new commit for private material
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tools/quality/public-hygiene.mjs --range "$HEAD_SHA" --not "$BASE_SHA"
+      - name: Build the gate image
+        run: docker compose -f compose.verify.yaml build gate
+      - name: Run every gate with no network
+        run: docker compose -f compose.verify.yaml run --rm -T gate
