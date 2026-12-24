@@ -24,19 +24,22 @@ public class Phase4Tests
         var ids = new CitationQueryParser().Parse(query)!.VerseIds;
         Assert.Equal(first, ids[0]); Assert.Equal(last, ids[^1]);
     }
-    [Fact] public void RrfUsesWeightsAndK()
+    [Fact]
+    public void RrfUsesWeightsAndK()
     {
         var score = ReciprocalRankFusion.Score(new SearchCandidate("a", "verse", ["43003016"], null, null, 2, 1), new HybridSearchOptions(2, 1, 0, 60));
         Assert.Equal(2.0 / 62 + 1.0 / 61, score.Total, 10);
     }
-    [Fact] public void DeduplicatorCoalescesAndHighlightsAnchor()
+    [Fact]
+    public void DeduplicatorCoalescesAndHighlightsAnchor()
     {
         var verses = Enumerable.Range(16, 3).ToDictionary(n => BibleVerseId.Format(43, 3, n), n => new Verse(43, 3, n, $"Verse {n}", "John", BibleVerseId.Format(43, 3, n)));
         var hits = new[] { new SearchCandidate("a", "SlidingWindow3Step1", ["43003016", "43003017"], null, 1, null, 1), new SearchCandidate("b", "SingleVerse", ["43003017"], null, 2, null, 2) };
         var result = new PassageDeduplicator().Build(hits, verses, [], "E", new(), null, 10);
         Assert.Single(result); Assert.Equal(2, result[0].Verses.Count); Assert.Equal(17, Assert.Single(result[0].Verses.Where(v => v.IsPrimaryHighlight)).Number);
     }
-    [Fact] public void OverlappingChunksDoNotMultiplyPassageScore()
+    [Fact]
+    public void OverlappingChunksDoNotMultiplyPassageScore()
     {
         var id = BibleVerseId.Format(40, 6, 25);
         var verses = new Dictionary<string, Verse> { [id] = new Verse(40, 6, 25, "Do not be anxious", "Matthew", id) };
@@ -45,7 +48,8 @@ public class Phase4Tests
         Assert.Single(result);
         Assert.Equal(ReciprocalRankFusion.Score(hit, new()).Total, result[0].Score, 10);
     }
-    [Fact] public void TransitiveOverlapDisplaysFocusedSection()
+    [Fact]
+    public void TransitiveOverlapDisplaysFocusedSection()
     {
         var verses = Enumerable.Range(1, 34).ToDictionary(n => BibleVerseId.Format(40, 6, n), n => new Verse(40, 6, n, $"Verse {n}", "Matthew", BibleVerseId.Format(40, 6, n)));
         var ids = Enumerable.Range(1, 34).Select(n => BibleVerseId.Format(40, 6, n)).ToArray();
@@ -59,7 +63,8 @@ public class Phase4Tests
         Assert.Equal("Matthew 6:25-34", Assert.Single(result).Reference);
         Assert.True(result[0].Verses.Count <= 10);
     }
-    [Fact] public void CitationRemainsFocusedAfterChapterMerge()
+    [Fact]
+    public void CitationRemainsFocusedAfterChapterMerge()
     {
         var verses = Enumerable.Range(1, 36).ToDictionary(n => BibleVerseId.Format(43, 3, n), n => new Verse(43, 3, n, $"Verse {n}", "John", BibleVerseId.Format(43, 3, n)));
         var ids = verses.Keys.ToArray();
@@ -70,13 +75,15 @@ public class Phase4Tests
         Assert.Equal("John 3:15-17", result[0].Reference);
         Assert.Equal(16, Assert.Single(result[0].Verses.Where(v => v.IsPrimaryHighlight)).Number);
     }
-    [Fact] public void CacheKeyUsesNormalizationAndLanguage()
+    [Fact]
+    public void CacheKeyUsesNormalizationAndLanguage()
     {
         var normalizer = new QueryNormalizer();
         Assert.Equal(normalizer.CacheKey(normalizer.Normalize("  John   3:16 ", "en"), "E"), normalizer.CacheKey(normalizer.Normalize("john 3:16", "en"), "E"));
         Assert.NotEqual(normalizer.CacheKey("john 3:16", "E"), normalizer.CacheKey("john 3:16", "S"));
     }
-    [Fact] public async Task L1AndL2HitsAvoidEmbedder()
+    [Fact]
+    public async Task L1AndL2HitsAvoidEmbedder()
     {
         var normalizer = new QueryNormalizer(); var key = normalizer.CacheKey("hello", "E");
         var db = new FakeCache { Value = [1f] }; var embedder = new FakeEmbedder();
@@ -85,13 +92,15 @@ public class Phase4Tests
         Assert.Equal("L1 hit", (await service.GetAsync("hello", "E", default)).CacheState);
         Assert.Equal(1, db.Reads); Assert.Equal(0, embedder.Calls);
     }
-    [Fact] public async Task SpendGuardDegradesToLexical()
+    [Fact]
+    public async Task SpendGuardDegradesToLexical()
     {
         var service = new CachedQueryEmbeddingService(new QueryNormalizer(), new QueryVectorCache(), new FakeCache(), new FakeEmbedder(), new OpenAiSpendGuard { DailyCap = 0 }, Config());
         var result = await service.GetAsync("hello", "E", default);
         Assert.True(result.Degraded); Assert.Null(result.Vector); Assert.Equal("spend guard reached", result.CacheState);
     }
-    [Fact] public void SpendLedgerSurvivesNewGuardInstance()
+    [Fact]
+    public void SpendLedgerSurvivesNewGuardInstance()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
         try
@@ -102,7 +111,8 @@ public class Phase4Tests
         }
         finally { File.Delete(path); }
     }
-    [Fact] public void OracleTextQueryEscapesOperators()
+    [Fact]
+    public void OracleTextQueryEscapesOperators()
     {
         Assert.Equal("{love} ACCUM {peace}", CorpusLens.Infrastructure.Persistence.OracleSearchRepository.EscapeTextQuery("love & peace"));
     }
@@ -114,20 +124,23 @@ public class Phase4Tests
     {
         Assert.Equal(expected, LexicalQuery.OracleText(query, language));
     }
-    [Fact] public void SingleContentTermMatchHasReducedLexicalWeight()
+    [Fact]
+    public void SingleContentTermMatchHasReducedLexicalWeight()
     {
         var terms = LexicalQuery.Terms("cómo lidiar con la ansiedad por el dinero", "S");
         Assert.Equal(.25, LexicalQuery.CoverageWeight(terms, new Dictionary<string, int> { ["dinero"] = 3 }));
         Assert.Equal(1, LexicalQuery.CoverageWeight(terms, new Dictionary<string, int> { ["ansiedad"] = 1, ["dinero"] = 1 }));
     }
-    [Fact] public void VectorWeightOutweighsSingleLexicalHit()
+    [Fact]
+    public void VectorWeightOutweighsSingleLexicalHit()
     {
         var options = new HybridSearchOptions();
         var vector = ReciprocalRankFusion.Score(new SearchCandidate("v", "SingleVerse", ["40006025"], null, null, 10, null), options);
         var lexical = ReciprocalRankFusion.Score(new SearchCandidate("l", "SingleVerse", ["20015016"], null, null, null, 1), options);
         Assert.True(vector.Total > lexical.Total);
     }
-    [Fact] public void CitationAlwaysRanksFirst()
+    [Fact]
+    public void CitationAlwaysRanksFirst()
     {
         var ids = new[] { "43003016", "43003017" };
         var verses = ids.ToDictionary(id => id, id => new Verse(43, 3, int.Parse(id[5..]), "text", "John", id));
@@ -139,7 +152,8 @@ public class Phase4Tests
         var result = new PassageDeduplicator().Build(hits, verses, [], "E", new(), new Citation(43, 3, 16, 16, "john"), 2);
         Assert.Equal(ids[0], result[0].Verses[0].Id);
     }
-    [Fact] public async Task ApiEndpoints()
+    [Fact]
+    public async Task ApiEndpoints()
     {
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:Oracle", "").ConfigureServices(services =>
         {

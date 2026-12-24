@@ -32,8 +32,13 @@ public sealed class BatchJsonlBuilder
         foreach (var chunk in chunks.DistinctBy(c => c.Id).OrderBy(c => c.Id, StringComparer.Ordinal))
         {
             if (chunk.RevisionId != revisionId || Hashes.Sha256(chunk.EmbeddingInput) != chunk.InputSha256) throw new InvalidDataException("Invalid chunk revision or checksum.");
-            var line = JsonSerializer.Serialize(new { custom_id = revisionId + ":" + chunk.Id, method = "POST", url = "/v1/embeddings",
-                body = new { model = "text-embedding-3-large", dimensions = 1024, encoding_format = "float", input = chunk.EmbeddingInput } }) + "\n";
+            var line = JsonSerializer.Serialize(new
+            {
+                custom_id = revisionId + ":" + chunk.Id,
+                method = "POST",
+                url = "/v1/embeddings",
+                body = new { model = "text-embedding-3-large", dimensions = 1024, encoding_format = "float", input = chunk.EmbeddingInput }
+            }) + "\n";
             var lineBytes = Encoding.UTF8.GetByteCount(line);
             if (lineBytes >= maxBytes) throw new InvalidDataException("One Batch request exceeds shard byte limit.");
             if (writer is not null && (count >= maxRequests || bytes + lineBytes >= maxBytes)) Close();

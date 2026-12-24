@@ -65,8 +65,16 @@ public class Phase3Tests
     {
         var chunk = new SearchChunk("c", "r", "SingleVerse", "text", Hashes.Sha256("text"), []);
         var importer = new BatchOutputImporter();
-        string Line(float[] vector) => JsonSerializer.Serialize(new { custom_id = "r:c", response = new { status_code = 200,
-            body = new { data = new[] { new { embedding = vector } }, usage = new { prompt_tokens = 3 } } }, error = (object?)null });
+        string Line(float[] vector) => JsonSerializer.Serialize(new
+        {
+            custom_id = "r:c",
+            response = new
+            {
+                status_code = 200,
+                body = new { data = new[] { new { embedding = vector } }, usage = new { prompt_tokens = 3 } }
+            },
+            error = (object?)null
+        });
         Assert.Throws<InvalidDataException>(() => importer.Parse("r", "m", [chunk], []));
         Assert.Throws<InvalidDataException>(() => importer.Parse("r", "m", [chunk], [Line([1])]));
         var invalid = Line(new float[1024]).Replace("[0,0", "[1e100,0", StringComparison.Ordinal);

@@ -93,10 +93,15 @@ if (args.Length > 0 && args[0] == "batch-export")
     {
         using var manifestDoc = JsonDocument.Parse(await File.ReadAllTextAsync(manifestPath));
         var manifest = System.Text.Json.Nodes.JsonNode.Parse(manifestDoc.RootElement.GetRawText())!.AsObject();
-        manifest[args[2]]!["batch"] = JsonSerializer.SerializeToNode(new { shardCount = shards.Count, requestCount = shards.Sum(s => s.Requests),
-            estimatedTokens = shards.Sum(s => s.EstimatedTokens), estimatedCostUsd = shards.Sum(s => s.EstimatedCostUsd),
+        manifest[args[2]]!["batch"] = JsonSerializer.SerializeToNode(new
+        {
+            shardCount = shards.Count,
+            requestCount = shards.Sum(s => s.Requests),
+            estimatedTokens = shards.Sum(s => s.EstimatedTokens),
+            estimatedCostUsd = shards.Sum(s => s.EstimatedCostUsd),
             estimator = "ceil(UTF-8 input bytes / 4) per request; planning estimate, not tokenizer or billed usage",
-            shards = shards.Select(s => new { requests = s.Requests, bytes = s.Bytes, estimatedTokens = s.EstimatedTokens, estimatedCostUsd = s.EstimatedCostUsd }).ToArray() });
+            shards = shards.Select(s => new { requests = s.Requests, bytes = s.Bytes, estimatedTokens = s.EstimatedTokens, estimatedCostUsd = s.EstimatedCostUsd }).ToArray()
+        });
         await File.WriteAllTextAsync(manifestPath, manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
     Console.WriteLine($"{args[2]}: {shards.Count} shards, {shards.Sum(s => s.Requests)} requests, {shards.Sum(s => s.EstimatedTokens)} estimated tokens, ${shards.Sum(s => s.EstimatedCostUsd):F4}");
@@ -376,11 +381,24 @@ if (args.Length > 0 && args[0] == "snapshot")
         await using var snapshotStream = File.OpenRead(path);
         var snapshotHash = Convert.ToHexString(await SHA256.HashDataAsync(snapshotStream)).ToLowerInvariant();
         var layerCounts = chunks.GroupBy(c => c.Layer).ToDictionary(g => g.Key, g => g.Count());
-        manifest[language] = new { source = fetched.Artifact.Uri, edition = fetched.Artifact.Edition, epubSha256 = fetched.Artifact.Sha256,
-            spansSha256 = spanHash, snapshotSha256 = snapshotHash, books, chapters, expectedNonemptyVerses = expected.Count,
-            verses = parsed.Verses.Count, chunkCounts = layerCounts, characterCoveragePercent = 100,
-            auditPassed = audit.Passed, auditErrors = audit.Errors, omittedVerseIds = omitted,
-            omittedVerseExplanation = "The 31,102 conventional verse slots comprise all extracted nonempty verses plus the listed omissions. Mark 16:9-20 and John 7:53 are absent terminal slots in this EPUB's navigation; John 8:1-11 are note-only markers. Other listed IDs are absent verse slots in this edition. No missing ID is silently counted as indexed text." };
+        manifest[language] = new
+        {
+            source = fetched.Artifact.Uri,
+            edition = fetched.Artifact.Edition,
+            epubSha256 = fetched.Artifact.Sha256,
+            spansSha256 = spanHash,
+            snapshotSha256 = snapshotHash,
+            books,
+            chapters,
+            expectedNonemptyVerses = expected.Count,
+            verses = parsed.Verses.Count,
+            chunkCounts = layerCounts,
+            characterCoveragePercent = 100,
+            auditPassed = audit.Passed,
+            auditErrors = audit.Errors,
+            omittedVerseIds = omitted,
+            omittedVerseExplanation = "The 31,102 conventional verse slots comprise all extracted nonempty verses plus the listed omissions. Mark 16:9-20 and John 7:53 are absent terminal slots in this EPUB's navigation; John 8:1-11 are note-only markers. Other listed IDs are absent verse slots in this edition. No missing ID is silently counted as indexed text."
+        };
         Console.WriteLine($"{language}: {books} books, {chapters} chapters, {parsed.Verses.Count} verses, {chunks.Count} chunks, audit PASS");
     }
     Directory.CreateDirectory(Path.Combine(repositoryRoot, "data", "manifests"));
