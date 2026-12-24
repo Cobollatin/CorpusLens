@@ -165,6 +165,27 @@ public sealed class SearchCitationQualityTests : IDisposable
         Assert.Equal("Encabezado de muestra", Assert.Single(es.Results, result => result.Chapter == 1).Section);
     }
 
+    [Fact]
+    public async Task SearchWindowAndEditionFiltersRemainStableAcrossConcurrentRequests()
+    {
+        var corpus = await WriteCorpusAsync(Snapshot("E", "invented amber signal"), Snapshot("S", "señal inventada"));
+        var normalizer = new QueryNormalizer();
+        var embeddings = new CachedQueryEmbeddingService(normalizer, new QueryVectorCache(), new NullQueryEmbeddingCacheRepository(),
+            new RejectingEmbedder(), new OpenAiSpendGuard(), new ConfigurationBuilder().Build());
+        var service = new HybridSearchService(corpus, normalizer, new CitationQueryParser(), embeddings, new NoOpReranker(), new PassageDeduplicator(), new());
+        var requests = Enumerable.Range(0, 8).Select(_ => service.SearchAsync(new SearchQuery("invented amber", "E", null, 1, "Lexical")));
+        var replies = await Task.WhenAll(requests);
+        Assert.All(replies, reply =>
+        {
+            Assert.Single(reply.Results);
+            Assert.Equal(replies[0].Results[0].Reference, reply.Results[0].Reference);
+            Assert.Equal("Lexical", reply.Mode);
+            Assert.All(reply.Results[0].Verses, verse => Assert.Contains("invented", verse.Text, StringComparison.Ordinal));
+        });
+        var unknownEdition = await service.SearchAsync(new SearchQuery("invented amber", "E", "fixture-other", 10, "Lexical"));
+        Assert.Empty(unknownEdition.Results);
+        Assert.Empty((await service.SearchAsync(new SearchQuery("invented amber", "S", null, 10, "Lexical"))).Results);
+    }
     private sealed class RejectingEmbedder : IQueryEmbedder
     {
         public Task<float[]> EmbedAsync(string query, CancellationToken token) => throw new InvalidOperationException("Fixture must remain lexical.");

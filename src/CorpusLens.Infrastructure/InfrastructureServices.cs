@@ -71,6 +71,8 @@ public sealed class QueryNormalizer
 {
     public string Normalize(string query, string language)
     {
+        if (string.IsNullOrWhiteSpace(query) || query.Length > SearchQueryText.MaxLength)
+            throw new ArgumentException("Query must contain 1 to 500 characters.");
         if (SearchQueryText.HasUnsupportedControlCharacters(query)) throw new ArgumentException("Query contains an unsupported control character.");
         var normalized = query.Normalize(NormalizationForm.FormC).Trim();
         normalized = string.Join(" ", normalized.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));

@@ -356,6 +356,100 @@ describe('App Component', () => {
     });
   });
 
+  describe('Query boundary and literal results', () => {
+    it('rejects oversized programmatic input before a request', () => {
+      component.query = 'x'.repeat(501);
+      component.search();
+      httpTesting.expectNone(`${component.api}/search`);
+      expect(component.loading).toBe(false);
+      expect(component.error).toBeTruthy();
+    });
+
+    it('rejects invisible formatting controls before a request', () => {
+      component.query = 'sample\u202esignal';
+      component.search();
+      httpTesting.expectNone(`${component.api}/search`);
+      expect(component.loading).toBe(false);
+      expect(component.error).toBeTruthy();
+    });
+
+    it('rejects malformed result arrays without rendering a stale response', () => {
+      component.query = 'invented fixture';
+      component.response = { results: [] };
+      component.search();
+      httpTesting.expectOne(`${component.api}/search`).flush({ results: null });
+      expect(component.response).toBeUndefined();
+      expect(component.error).toBeTruthy();
+      expect(component.loading).toBe(false);
+      fixture.detectChanges();
+    });
+
+    it('rejects oversized and invalid nested result data', () => {
+      const malformed = [
+        { results: Array.from({ length: 51 }, () => ({ reference: 'Sample', verses: [] })) },
+        {
+          results: [
+            {
+              reference: 'Sample',
+              verses: [{ id: 'fixture', number: -1, text: 'sample', isPrimaryHighlight: false }],
+            },
+          ],
+        },
+      ];
+      for (const response of malformed) {
+        component.query = 'invented fixture';
+        component.search();
+        httpTesting.expectOne(`${component.api}/search`).flush(response);
+        expect(component.response).toBeUndefined();
+        expect(component.error).toBeTruthy();
+      }
+    });
+
+    it('rejects unsafe link destinations in otherwise literal results', () => {
+      component.query = 'invented fixture';
+      component.search();
+      httpTesting.expectOne(`${component.api}/search`).flush({
+        results: [
+          {
+            reference: 'Sample',
+            verses: [
+              {
+                id: '01001001',
+                number: 1,
+                text: 'fixture',
+                isPrimaryHighlight: true,
+                jwLink: 'http://example.test/fixture',
+              },
+            ],
+          },
+        ],
+      });
+      expect(component.response).toBeUndefined();
+      expect(component.error).toBeTruthy();
+    });
+    it('renders invented markup as literal text, with the explicit existing request window', () => {
+      component.query = 'señal nácar';
+      component.search();
+      const req = httpTesting.expectOne(`${component.api}/search`);
+      expect(req.request.body.limit).toBe(10);
+      expect(req.request.body.edition).toBeNull();
+      req.flush({
+        results: [
+          {
+            reference: 'Sample',
+            verses: [
+              { id: '01001001', number: 1, text: '<fixture>&literal', isPrimaryHighlight: true },
+            ],
+          },
+        ],
+      });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('article.card .verse p').textContent).toBe(
+        '<fixture>&literal',
+      );
+      expect(fixture.nativeElement.querySelector('fixture')).toBeNull();
+    });
+  });
   describe('Search and Example chip interactions', () => {
     it('should ignore search invocation if query is empty or whitespace', () => {
       component.query = '   ';

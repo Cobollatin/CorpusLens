@@ -11,7 +11,23 @@ public sealed record Citation(int Book, int Chapter, int StartVerse, int EndVers
 public static class SearchQueryText
 {
     public const int MaxLength = 500;
-    public static bool HasUnsupportedControlCharacters(string query) => query.Any(c => char.IsControl(c) && !char.IsWhiteSpace(c));
+    public static bool HasUnsupportedControlCharacters(string query)
+    {
+        for (var index = 0; index < query.Length; index++)
+        {
+            var value = query[index];
+            if (char.IsHighSurrogate(value))
+            {
+                if (index + 1 >= query.Length || !char.IsLowSurrogate(query[index + 1])) return true;
+                if (CharUnicodeInfo.GetUnicodeCategory(query, index) == UnicodeCategory.Format) return true;
+                index++;
+                continue;
+            }
+            if (char.IsLowSurrogate(value) || char.GetUnicodeCategory(value) == UnicodeCategory.Format ||
+                (char.IsControl(value) && value is not ('\t' or '\r' or '\n'))) return true;
+        }
+        return false;
+    }
 }
 
 public sealed class CitationQueryParser
@@ -30,15 +46,19 @@ public sealed class CitationQueryParser
         catch (ArgumentException) { return null; }
         // Only ASCII citation numbers are canonical. A malformed range must not fall back to its first verse.
         const string pattern = @"(?=\b(?<book>(?:[1-3]\s*)?[\p{L}. ]+?)\s+(?<chapter>[0-9]{1,3})\s*:\s*(?<start>[0-9]{1,3})(?:\s*[-\u2013\u2014]\s*(?<end>[0-9]{1,3}))?(?![\p{L}\p{N}\p{M}\-\u2013\u2014]|\s*[-\u2013\u2014]\s*(?:\p{N}|$)))";
-        foreach (Match match in Regex.Matches(normalized, pattern, RegexOptions.CultureInvariant))
+        try
         {
-            if (!Books.TryGetValue(Fold(match.Groups["book"].Value), out var book)) continue;
-            var chapter = int.Parse(match.Groups["chapter"].Value, CultureInfo.InvariantCulture);
-            var start = int.Parse(match.Groups["start"].Value, CultureInfo.InvariantCulture);
-            var end = match.Groups["end"].Success ? int.Parse(match.Groups["end"].Value, CultureInfo.InvariantCulture) : start;
-            if (chapter < 1 || start < 1 || end < start || end - start > 100) return null;
-            return new Citation(book.Book, chapter, start, end, book.Name);
+            foreach (Match match in Regex.Matches(normalized, pattern, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250)))
+            {
+                if (!Books.TryGetValue(Fold(match.Groups["book"].Value), out var book)) continue;
+                var chapter = int.Parse(match.Groups["chapter"].Value, CultureInfo.InvariantCulture);
+                var start = int.Parse(match.Groups["start"].Value, CultureInfo.InvariantCulture);
+                var end = match.Groups["end"].Success ? int.Parse(match.Groups["end"].Value, CultureInfo.InvariantCulture) : start;
+                if (chapter < 1 || start < 1 || end < start || end - start > 100) return null;
+                return new Citation(book.Book, chapter, start, end, book.Name);
+            }
         }
+        catch (RegexMatchTimeoutException) { return null; }
         return null;
     }
 }
@@ -96,7 +116,7 @@ public sealed class PassageDeduplicator
             var center = focus[focus.Length / 2];
             var sectionChunk = group.Where(g => g.Layer == "PericopeSection" && g.VerseIds.Any(id => verses.TryGetValue(id, out var v) && v.Number == center))
                 .Select(g => g.VerseIds.Where(verses.ContainsKey).Select(id => verses[id].Number).Order().ToArray())
-                .Where(ids => ids.Length is > 0 and <= 10).OrderBy(ids => ids.Length).FirstOrDefault();
+                .Where(ids => ids.Length is > 0 and <= 10 && ids[^1] - ids[0] < 10).OrderBy(ids => ids.Length).FirstOrDefault();
             var pericope = pericopes.Where(p => p.Book == verses[all[0]].Book && p.Chapter == verses[all[0]].Chapter && p.StartVerse <= center && p.EndVerse >= center)
                 .Where(p => p.EndVerse - p.StartVerse < 10).OrderBy(p => p.EndVerse - p.StartVerse).FirstOrDefault();
             var start = sectionChunk is not null ? sectionChunk[0] : pericope?.StartVerse ?? Math.Max(1, center - 4);

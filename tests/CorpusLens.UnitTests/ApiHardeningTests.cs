@@ -71,6 +71,8 @@ public class ApiHardeningTests : IDisposable
     public static TheoryData<string> InvalidSearchBodies => new()
     {
         "{}",
+        "{\"query\":\"sample\\u202esignal\",\"language\":\"E\",\"mode\":\"Lexical\"}",
+        "{\"query\":\"sample\",\"language\":\"E\",\"edition\":\"fixture\\u0000\",\"mode\":\"Lexical\"}",
         "{\"query\":\"\",\"language\":\"E\"}",
         "{\"query\":\"sample\\u0000signal\",\"language\":\"E\"}",
         "{\"query\":\"   \",\"language\":\"E\"}",
@@ -102,6 +104,7 @@ public class ApiHardeningTests : IDisposable
     [InlineData("/api/v1/chapters/E/67/1")]
     [InlineData("/api/v1/chapters/E/1/0")]
     [InlineData("/api/v1/citations")]
+    [InlineData("/api/v1/citations?query=sample%E2%80%AEsignal")]
     [InlineData("/api/v1/citations?query=")]
     [InlineData("/api/v1/citations?query=sample%00signal")]
     public async Task InvalidGetReturnsProblemDetails(string url)

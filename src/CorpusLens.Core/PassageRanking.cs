@@ -46,6 +46,10 @@ public static class PassageRanking
     {
         if (kept.Verses.Count == 0 || other.Verses.Count == 0) return false;
         if (kept.Chapter != other.Chapter || !string.Equals(kept.BookName, other.BookName, StringComparison.Ordinal)) return false;
+        var keptId = FirstVerseId(kept);
+        var otherId = FirstVerseId(other);
+        // The display label is not an identity; identical localized labels can describe distinct books.
+        if (keptId.Length != 8 || otherId.Length != 8 || !keptId.AsSpan(0, 5).SequenceEqual(otherId.AsSpan(0, 5))) return false;
         var (keptStart, keptEnd) = Span(kept);
         var (otherStart, otherEnd) = Span(other);
         var gap = Math.Max(otherStart - keptEnd, keptStart - otherEnd) - 1;

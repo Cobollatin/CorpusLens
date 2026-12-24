@@ -15,13 +15,13 @@ export interface Verse {
   number: number;
   text: string;
   isPrimaryHighlight: boolean;
-  jwLink?: string;
-  wolLink?: string;
+  jwLink?: string | null;
+  wolLink?: string | null;
 }
 
 export interface Result {
   reference: string;
-  section?: string;
+  section?: string | null;
   verses: Verse[];
 }
 
@@ -29,11 +29,103 @@ export interface SearchResponse {
   results: Result[];
   citation?: unknown;
   degradedToLexicalOnly?: boolean;
-  cacheState?: string;
-  coverageStatus?: string;
-  mode?: string;
+  cacheState?: string | null;
+  coverageStatus?: string | null;
+  mode?: string | null;
 }
 
+const maxQueryLength = 500;
+const searchLimit = 10;
+
+function validQuery(query: string): boolean {
+  return (
+    query.length <= maxQueryLength &&
+    !Array.from(query).some((character) => {
+      const code = character.codePointAt(0) ?? 0;
+      const control =
+        (code < 32 && code !== 9 && code !== 10 && code !== 13) || (code >= 127 && code <= 159);
+      const unpairedSurrogate = code >= 0xd800 && code <= 0xdfff;
+      return control || unpairedSurrogate || /\p{Cf}/u.test(character);
+    })
+  );
+}
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function boundedText(value: unknown, max: number): value is string {
+  return typeof value === 'string' && value.length <= max;
+}
+
+function optionalText(value: unknown, max: number): boolean {
+  return value === undefined || value === null || boundedText(value, max);
+}
+
+function safeLink(value: unknown, host: string): boolean {
+  if (value === undefined || value === null) return true;
+  if (!boundedText(value, 2048)) return false;
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === 'https:' &&
+      url.hostname === host &&
+      !url.username &&
+      !url.password &&
+      !url.port
+    );
+  } catch {
+    return false;
+  }
+}
+
+function validVerse(value: unknown): value is Verse {
+  if (!record(value)) return false;
+  const id = value['id'];
+  const number = value['number'];
+  return (
+    boundedText(id, 128) &&
+    id.length > 0 &&
+    typeof number === 'number' &&
+    Number.isInteger(number) &&
+    number > 0 &&
+    number <= 999 &&
+    boundedText(value['text'], 32768) &&
+    typeof value['isPrimaryHighlight'] === 'boolean' &&
+    safeLink(value['jwLink'], 'www.jw.org') &&
+    safeLink(value['wolLink'], 'wol.jw.org')
+  );
+}
+
+function validResult(value: unknown): value is Result {
+  if (!record(value)) return false;
+  const reference = value['reference'];
+  const verses = value['verses'];
+  return (
+    boundedText(reference, 256) &&
+    reference.length > 0 &&
+    optionalText(value['section'], 2048) &&
+    Array.isArray(verses) &&
+    verses.length > 0 &&
+    verses.length <= 10 &&
+    verses.every(validVerse)
+  );
+}
+
+function validSearchResponse(value: unknown): value is SearchResponse {
+  if (!record(value)) return false;
+  const results = value['results'];
+  const degraded = value['degradedToLexicalOnly'];
+  return (
+    Array.isArray(results) &&
+    results.length <= searchLimit &&
+    results.every(validResult) &&
+    (degraded === undefined || typeof degraded === 'boolean') &&
+    optionalText(value['cacheState'], 256) &&
+    optionalText(value['coverageStatus'], 256) &&
+    optionalText(value['mode'], 32)
+  );
+}
 export interface AppCopy {
   placeholder: string;
   search: string;
@@ -42,6 +134,7 @@ export interface AppCopy {
   oneResult: string;
   empty: string;
   error: string;
+  invalidQuery: string;
   networkError: string;
   rateLimit: string;
   rateLimitWithSeconds: (seconds: string | number) => string;
@@ -61,6 +154,7 @@ export const copy: Record<'E' | 'S', AppCopy> = {
     oneResult: 'result',
     empty: 'No matching passages found. Try a different phrase or reference.',
     error: 'Search is unavailable. Check the API connection.',
+    invalidQuery: 'Use at most 500 characters without unsupported control characters.',
     networkError: 'Network error or timeout. Please check your connection and try again.',
     rateLimit: 'Too many requests. Please wait a moment before trying again.',
     rateLimitWithSeconds: (s) => `Too many requests. Please retry in ${s} seconds.`,
@@ -84,6 +178,7 @@ export const copy: Record<'E' | 'S', AppCopy> = {
     oneResult: 'resultado',
     empty: 'No se encontraron pasajes. Prueba otra frase o referencia.',
     error: 'La búsqueda no está disponible. Comprueba la conexión con la API.',
+    invalidQuery: 'Usa hasta 500 caracteres sin caracteres de control no admitidos.',
     networkError:
       'Error de red o tiempo de espera agotado. Comprueba tu conexión e inténtalo de nuevo.',
     rateLimit: 'Demasiadas solicitudes. Espera un momento antes de volver a intentarlo.',
@@ -188,19 +283,30 @@ export class App {
 
   search() {
     if (!this.query.trim() || this.loading) return;
+    if (!validQuery(this.query)) {
+      this.response = undefined;
+      this.error = this.t.invalidQuery;
+      return;
+    }
     this.loading = true;
     this.error = '';
     this.http
-      .post<SearchResponse>(`${this.api}/search`, {
+      .post<unknown>(`${this.api}/search`, {
         query: this.query,
         language: this.language,
         edition: null,
-        limit: 10,
+        limit: searchLimit,
         mode: 'Hybrid',
       })
       .pipe(timeout(15000))
       .subscribe({
         next: (response) => {
+          if (!validSearchResponse(response)) {
+            this.response = undefined;
+            this.error = this.t.error;
+            this.loading = false;
+            return;
+          }
           this.response = response;
           this.loading = false;
         },

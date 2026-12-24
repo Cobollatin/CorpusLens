@@ -135,6 +135,8 @@ public static class ApiHardening
         else if (SearchQueryText.HasUnsupportedControlCharacters(request.Query)) errors["query"] = ["Query contains an unsupported control character."];
         if (request.Language is not ("E" or "S")) errors["language"] = ["Language must be E or S."];
         if (request.Edition is { Length: > MaxEditionLength }) errors["edition"] = [$"Edition must be at most {MaxEditionLength} characters."];
+        else if (request.Edition is not null && (request.Edition.Any(char.IsControl) || SearchQueryText.HasUnsupportedControlCharacters(request.Edition)))
+            errors["edition"] = ["Edition contains an unsupported control character."];
         if (request.Limit is < 1 or > 50) errors["limit"] = ["Limit must be between 1 and 50."];
         if (!Modes.Contains(request.Mode)) errors["mode"] = ["Mode must be Hybrid, Lexical or Semantic."];
         return errors;
