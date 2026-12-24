@@ -1,0 +1,9 @@
+.angular
+.git
+.nx
+.vercel
+**/.env*
+coverage
+dist
+node_modules
+out-tsc

@@ -18,3 +18,28 @@ Run every command from this folder, after `npm ci`.
 `CORPUSLENS_API_BASE_URL` sets the API address at build time. It must be an HTTPS address ending in `/api/v1`, or `/api/v1` itself. Nx includes it in the build cache key, so a changed address always gives a new build.
 
 Nx caches results in `.nx/cache`. Add `--skip-nx-cache` to run a target again, for example `npx nx test web --skip-nx-cache`. Nx Cloud and usage analytics are off in `nx.json`.
+
+## Docker gate
+
+`docker compose run --build --rm gate` installs the locked dependencies in the image, then runs `npm run check` as a non-root user with no network access. `Dockerfile` and `compose.yaml` here are only for this check and do not deploy anything.
+
+## Deployment and `vercel.json`
+
+Vercel builds and serves this app. OCI runs only the API and the worker, as described in [deploy/oci](../deploy/oci/README.md), so nothing in this folder is copied to the OCI images.
+
+`vercel.json` applies when the Vercel project's root directory is `web`. It sets three things:
+
+- `buildCommand`: `npm run build`, which runs the Nx `web:build` target.
+- `outputDirectory`: `dist/web/browser`. Keep it the same as `outputPath` in `project.json` plus `/browser`.
+- `rewrites`: every path without a matching file serves `index.html`, so `/en` and `/es` load directly.
+
+Set `CORPUSLENS_API_BASE_URL` in the Vercel project for the build. The API must also allow the exact Vercel origin through `Cors__AllowedOrigins__0`.
+
+## Dependency overrides
+
+`package.json` overrides two development tools that Angular 20.3 and Vitest 3 pin to versions with critical advisories:
+
+- `vite` to 7.3.8 or a later 7.3 patch.
+- `tinypool` to 2.1.2 or later.
+
+Remove both when the app moves to Angular 22.
