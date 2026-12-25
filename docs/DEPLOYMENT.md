@@ -63,6 +63,8 @@ curl -s http://127.0.0.1:8324/api/v1/health
 | `CORPUSLENS_PREVIEW_TAG` | `local` | Tag of both images. Set it for every release, so that the earlier ones stay |
 | `CORPUSLENS_PREVIEW_PORT` | `8324` | Port on `127.0.0.1` |
 
+**Before a release,** run the two gates of [the build note](BUILD.md) on the exact commit, then the shared UI check on the pictures that the browser gate leaves in `web/test-results/ui`.
+
 It has no sign-in of its own. Put it behind the sign-in gateway that the other private previews use, and let the gateway cover the whole host name, `/api/` included, because the API is where the text comes from. Check that before you give anybody the address: signed out, both `/en` and `/api/v1/chapters/E/43/3` must refuse. The gateway should pass on `Accept-Language`. Do not open the port to a network. The preview has no database and no OpenAI key, so it searches by words and by reference and says so. The images and the pages hold none of the text; it is only in the snapshots.
 
 **Back up:** nothing is stored, so there is nothing to save but the snapshots, which the worker can make again from the EPUBs. Keep a copy of the folder outside Git.
