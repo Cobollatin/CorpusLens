@@ -22,7 +22,7 @@ export const es: Dictionary = {
   },
   search: {
     label: 'Buscar en la Biblia',
-    placeholder: 'Una idea, una frase o un versículo',
+    placeholder: 'Idea, frase o versículo',
     submit: 'Buscar',
     clear: 'Borrar la búsqueda',
     shortcut: 'Pulsa / para buscar',

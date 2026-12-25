@@ -22,7 +22,7 @@ export const en: Dictionary = {
   },
   search: {
     label: 'Search the Bible',
-    placeholder: 'A thought, a phrase or a verse',
+    placeholder: 'A thought, phrase or verse',
     submit: 'Search',
     clear: 'Clear the search',
     shortcut: 'Press / to search',
