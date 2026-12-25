@@ -39,7 +39,7 @@ ESLint refuses an import that goes the other way.
 
 ## Components
 
-`components.json` is set up for the shadcn/ui command line tool. The components in `src/components/ui` are the "new-york" ones on Radix, cut down to the parts that the app uses. Colors are CSS variables in `src/app/globals.css`, once for each theme.
+`components.json` is set up for the shadcn/ui command line tool. The components in `src/components/ui` are the "new-york" ones on Radix, cut down to the parts that the app uses. Each one imports its own `@radix-ui/react-*` package, the form that the shared UI check looks for, and not the bundle `radix-ui`. Colors are CSS variables in `src/app/globals.css`, once for each theme.
 
 ## Docker gates
 

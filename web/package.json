@@ -22,6 +22,13 @@
     "includedScripts": []
   },
   "dependencies": {
+    "@radix-ui/react-dropdown-menu": "2.3.1",
+    "@radix-ui/react-label": "2.1.21",
+    "@radix-ui/react-slot": "1.5.4",
+    "@radix-ui/react-switch": "1.4.6",
+    "@radix-ui/react-toggle": "1.2.5",
+    "@radix-ui/react-toggle-group": "1.2.6",
+    "@radix-ui/react-tooltip": "1.5.1",
     "@tanstack/react-query": "5.108.9",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -29,7 +36,6 @@
     "next": "16.5.3",
     "next-themes": "0.4.6",
     "openapi-fetch": "0.17.0",
-    "radix-ui": "1.9.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sonner": "2.0.8",
