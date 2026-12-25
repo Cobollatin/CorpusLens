@@ -1,6 +1,8 @@
 name: CI
 # A push to main runs these gates through the CD workflow.
 on:
+  push:
+    branches-ignore: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -10,7 +12,7 @@ permissions:
 concurrency:
   # The CD workflow calls this one, so the name of the caller keeps their runs apart.
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' && github.ref != 'refs/heads/main' }}
 jobs:
   gates:
     name: Quality gates

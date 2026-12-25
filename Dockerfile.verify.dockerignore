@@ -16,6 +16,14 @@ tests/**
 !tests/**/*.cs
 !tests/**/*.csproj
 !tests/**/packages.lock.json
+!tests/**/Fixtures/*.json
+!web/
+web/**
+!web/openapi/
+!web/openapi/*.json
+!web/testing/
+!web/testing/api/
+!web/testing/api/*.json
 **/bin/
 **/obj/
 **/.env*
