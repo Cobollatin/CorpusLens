@@ -48,8 +48,12 @@ public sealed class ApiContractTests : IAsyncLifetime
     [Theory]
     [InlineData("health", "/api/v1/health")]
     [InlineData("corpora", "/api/v1/corpora")]
-    [InlineData("chapter-en", "/api/v1/chapters/E/43/3")]
-    [InlineData("chapter-es", "/api/v1/chapters/S/43/3")]
+    [InlineData("chapter-E-43-3", "/api/v1/chapters/E/43/3")]
+    [InlineData("chapter-S-19-23", "/api/v1/chapters/S/19/23")]
+    [InlineData("chapter-S-40-6", "/api/v1/chapters/S/40/6")]
+    [InlineData("chapter-S-43-3", "/api/v1/chapters/S/43/3")]
+    [InlineData("chapter-S-45-8", "/api/v1/chapters/S/45/8")]
+    [InlineData("chapter-S-46-13", "/api/v1/chapters/S/46/13")]
     [InlineData("chapter-missing", "/api/v1/chapters/E/1/1")]
     public async Task RecordedReadsMatchTheApi(string name, string path) =>
         await MatchesAsync($"testing/api/{name}.json", await _client.GetAsync(path));

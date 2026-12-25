@@ -62,6 +62,7 @@ public static class ApiHardening
             .WithOrigins(origins)
             .WithMethods("GET", "POST")
             .WithHeaders("Content-Type", "Accept")
+            .WithExposedHeaders("Retry-After") // Without this a browser hides from the client how long to wait.
             .DisallowCredentials()
             .SetPreflightMaxAge(TimeSpan.FromMinutes(10))));
         return services;

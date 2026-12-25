@@ -180,6 +180,20 @@ public class ApiHardeningTests : IDisposable
     }
 
     [Fact]
+    public async Task BrowserMayReadHowLongToWait()
+    {
+        var harness = new Harness();
+        harness.Settings["RateLimit:PermitLimit"] = "1";
+        using var factory = Factory(harness);
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add("Origin", AllowedOrigin);
+        await client.GetAsync("/api/v1/health");
+        var limited = await client.GetAsync("/api/v1/health");
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        Assert.Contains("Retry-After", limited.Headers.GetValues("Access-Control-Expose-Headers"));
+    }
+
+    [Fact]
     public async Task UntrustedPeerCannotSpoofForwardedForToEvadeRateLimit()
     {
         var harness = new Harness { RemoteIp = IPAddress.Parse("203.0.113.9") };
