@@ -30,6 +30,8 @@ if [ -n "$web" ]; then
     (
       cd "$copy/web"
       node "$root/web/node_modules/prettier/bin/prettier.cjs" --check --log-level warn .
+      # The lint rules read types, and Next.js generates those of its routes.
+      NEXT_TELEMETRY_DISABLED=1 node "$root/web/node_modules/next/dist/bin/next" typegen >/dev/null
       node "$root/web/node_modules/eslint/bin/eslint.js" --max-warnings 0 .
     )
   else

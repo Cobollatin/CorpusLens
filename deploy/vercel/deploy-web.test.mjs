@@ -22,20 +22,26 @@ const args = process.argv.slice(2);
 appendFileSync(${JSON.stringify(log)}, args.join(' ') + '\\n');
 if (args[0] === process.env.FAKE_FAIL) process.exit(1);
 if (args[0] === 'build') {
-  mkdirSync('.vercel/output/static', { recursive: true });
-  writeFileSync('.vercel/output/config.json', JSON.stringify({ routes: [{ dest: '/index.html' }] }));
-  writeFileSync('.vercel/output/static/index.html', 'new build');
-  writeFileSync('.vercel/output/static/config.js', JSON.stringify(process.env.FAKE_API ?? process.env.CORPUSLENS_API_BASE_URL));
+  const missing = (process.env.FAKE_MISSING ?? '').split(' ');
+  mkdirSync('.vercel/output/static/_next/static/chunks', { recursive: true });
+  const start = { src: '^/$', status: 307, headers: { Location: '/en' } };
+  writeFileSync('.vercel/output/config.json', JSON.stringify({ routes: missing.includes('redirect') ? [] : [start] }));
+  for (const page of ['en', 'es'])
+    if (!missing.includes(page)) writeFileSync('.vercel/output/static/' + page + '.html', 'new build /' + page);
+  const api = process.env.FAKE_API ?? process.env.CORPUSLENS_API_BASE_URL;
+  writeFileSync('.vercel/output/static/_next/static/chunks/a1b2.js', 'client(' + JSON.stringify(api) + ')');
+  if (process.env.FAKE_FUNCTION) mkdirSync('.vercel/output/functions');
 }
 if (args[0] === 'deploy') console.log(JSON.stringify({ deployment: { url: process.env.FAKE_STAGED } }));
 `,
 );
 chmodSync(cli, 0o755);
 
-const site = { index: 'new build', headers: {} };
+const site = { build: 'new build', headers: {} };
 const server = createServer((request, response) => {
   site.headers = request.headers;
-  response.end(request.url === '/config.js' ? JSON.stringify(API) : site.index);
+  if (request.url === '/') response.writeHead(307, { Location: '/en' }).end();
+  else response.end(`${site.build} ${request.url}`);
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -46,7 +52,7 @@ after(() => {
 beforeEach(() => {
   rmSync(log, { force: true });
   rmSync(join(work, '.vercel'), { recursive: true, force: true });
-  site.index = 'new build';
+  site.build = 'new build';
 });
 
 const calls = () =>
@@ -106,7 +112,7 @@ test('deploy tests the new deployment before it promotes it', async () => {
 });
 
 test('a deployment that fails its tests is never promoted', async () => {
-  site.index = 'old build';
+  site.build = 'old build';
   const { status, output } = await run('deploy', secrets);
   assert.equal(status, 1);
   assert.match(output, /is not this build/);
@@ -121,6 +127,17 @@ test('a build with another API address is never uploaded', async () => {
   assert.equal(status, 1);
   assert.deepEqual(calls(), ['pull', 'build']);
 });
+
+for (const [what, extra] of [
+  ['without the Spanish page', { FAKE_MISSING: 'es' }],
+  ['that does not lead from / to a language', { FAKE_MISSING: 'redirect' }],
+  ['with a server function', { FAKE_FUNCTION: '1' }],
+]) {
+  test(`a build ${what} is never uploaded`, async () => {
+    assert.equal((await run('deploy', { ...secrets, ...extra })).status, 1);
+    assert.deepEqual(calls(), ['pull', 'build']);
+  });
+}
 
 test('a failed upload stops the release', async () => {
   assert.equal((await run('deploy', { ...secrets, FAKE_FAIL: 'deploy' })).status, 1);

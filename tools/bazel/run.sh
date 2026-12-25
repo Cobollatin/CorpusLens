@@ -18,7 +18,7 @@ source "$tools_env"
 
 start=$PWD
 export HOME=$work/home TMPDIR=$work/tmp ARCHIVE_DIR=$work/archive
-export CI=true NX_DAEMON=false NG_CLI_ANALYTICS=false
+export CI=true NX_DAEMON=false NEXT_TELEMETRY_DISABLED=1
 export DOTNET_CLI_HOME=$work/home DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 cd "$work/repo"
 "$@"

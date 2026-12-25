@@ -1,0 +1,48 @@
+# A private preview of the web app and the API on one host, for a gateway that checks who is asking.
+# It serves only this machine: nothing here is a public address, and nothing signs anybody in.
+#
+#   CORPUSLENS_SNAPSHOTS=<folder> docker compose -f deploy/preview/compose.yaml up --build --detach
+#
+# The folder holds nwt_E.snapshot.json and nwt_S.snapshot.json. There is no database, no OpenAI key
+# and no way out for the API, so the search works by words and by reference.
+name: corpuslens-preview
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/oci/Dockerfile.api
+    networks: [inside]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Oracle: ""
+      CORPUSLENS_ORACLE_CONNECTION_STRING: ""
+      OpenAI__EnableLiveEmbeddings: "false"
+      Corpus__SnapshotPath: /snapshots
+      Corpus__StatePath: /tmp/state
+    volumes:
+      - type: bind
+        source: ${CORPUSLENS_SNAPSHOTS:?Set it to the folder with the two snapshots}
+        target: /snapshots
+        read_only: true
+        bind:
+          create_host_path: false
+  web:
+    build:
+      context: ../../web
+      target: preview
+    depends_on: [api]
+    networks: [inside, outside]
+    ports: ["127.0.0.1:${CORPUSLENS_PREVIEW_PORT:-8324}:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+networks:
+  inside:
+    internal: true
+  outside:

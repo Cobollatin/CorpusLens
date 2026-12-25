@@ -12,5 +12,5 @@ cd web
 node node_modules/nx/dist/bin/nx.js run "web:$1"
 
 if [[ $1 == build ]]; then
-  cp -R dist/web/browser/. "$ARCHIVE_DIR"
+  cp -R out/. "$ARCHIVE_DIR"
 fi
