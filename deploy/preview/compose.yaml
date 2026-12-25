@@ -1,13 +1,15 @@
 # A private preview of the web app and the API on one host, for a gateway that checks who is asking.
 # It serves only this machine: nothing here is a public address, and nothing signs anybody in.
 #
-#   CORPUSLENS_SNAPSHOTS=<folder> docker compose -f deploy/preview/compose.yaml up --build --detach
+#   export CORPUSLENS_SNAPSHOTS=<folder> CORPUSLENS_PREVIEW_TAG=$(git rev-parse --short HEAD)
+#   docker compose -f deploy/preview/compose.yaml up --build --detach --wait
 #
 # The folder holds nwt_E.snapshot.json and nwt_S.snapshot.json. There is no database, no OpenAI key
 # and no way out for the API, so the search works by words and by reference.
 name: corpuslens-preview
 services:
   api:
+    image: corpuslens-preview-api:${CORPUSLENS_PREVIEW_TAG:-local}
     build:
       context: ../..
       dockerfile: deploy/oci/Dockerfile.api
@@ -31,6 +33,7 @@ services:
         bind:
           create_host_path: false
   web:
+    image: corpuslens-preview-web:${CORPUSLENS_PREVIEW_TAG:-local}
     build:
       context: ../../web
       target: preview
@@ -42,6 +45,14 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
+    # The page, and the API through it. The API image has no tool to check itself with.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/en && wget -q -O /dev/null http://127.0.0.1:8080/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      start_interval: 3s
+      retries: 3
 networks:
   inside:
     internal: true

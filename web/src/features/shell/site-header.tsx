@@ -2,6 +2,7 @@
 
 import { BrandMark } from './brand-mark';
 import { LanguageSwitch } from './language-switch';
+import { previewVersion } from './preview-version';
 import { ThemeMenu } from './theme-menu';
 import { useLanguage } from '@/i18n/language-context';
 
@@ -20,14 +21,22 @@ export function SiteHeader() {
       >
         {t.skipToContent}
       </a>
-      <a
-        href={`/${language}`}
-        aria-label={t.home}
-        className="-ml-1 flex items-center gap-2.5 rounded-md p-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      >
-        <BrandMark className="size-8" />
-        <span className="font-serif text-xl font-semibold tracking-tight">CorpusLens</span>
-      </a>
+      <div className="relative -ml-1">
+        <a
+          href={`/${language}`}
+          aria-label={t.home}
+          className="flex items-center gap-2.5 rounded-md p-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <BrandMark className="size-8" />
+          <span className="mb-3.5 font-serif text-xl leading-5 font-semibold tracking-tight">
+            CorpusLens
+          </span>
+        </a>
+        {/* Beside the link and not in it, because the label of the link would hide it from a screen reader. */}
+        <p className="pointer-events-none absolute bottom-1 left-11.5 text-xs leading-3.5 whitespace-nowrap text-muted-foreground">
+          {t.preview(previewVersion)}
+        </p>
+      </div>
       <div className="flex items-center gap-2">
         <LanguageSwitch />
         <ThemeMenu />

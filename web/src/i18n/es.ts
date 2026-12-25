@@ -8,6 +8,7 @@ export const es: Dictionary = {
   },
   skipToContent: 'Ir al contenido',
   home: 'Inicio de CorpusLens',
+  preview: (version) => `Vista previa ${version}`,
   languageMenu: 'Idioma',
   languageNames: { en: 'inglés', es: 'español' },
   theme: {

@@ -32,7 +32,7 @@ Runtime configuration uses `ConnectionStrings__Oracle`, `TNS_ADMIN` (wallet dire
 
 The ops runbook in [deploy/oci/README.md](deploy/oci/README.md) covers manual deploys (Vercel frontend; OCI A1 backend via `deploy-to-a1.ps1`, `docker-compose.oci.yml`, and the `Caddyfile` reverse proxy), redeploying updates, re-running the Phase 6 embedding backfill (`batch-export`/`batch-submit`/`batch-status`/`batch-import`, `phase6-verify`, `phase6-index`, and the `direct-backfill` alternative), rotating the OpenAI key, restoring the ADB wallet, and the `ops-check` Worker monitoring command (`Corpus__StatePath` spend ledger, `CORPUSLENS_ALLOW_ORACLE_CONNECT` database-probe gate, and its known limits). Secrets — OpenAI key, ADB wallet, `.env`, passwords — are referenced by path only and are never read, printed, or committed.
 
-The verification containers have no runtime network access. See [stack decisions](docs/STACK-DECISIONS.md). The web app is a static export ([decision](docs/adr/0001-nextjs-static-export.md)); branches under `claude/` do not deploy by themselves.
+The verification containers have no runtime network access. See [stack decisions](docs/STACK-DECISIONS.md). The web app is a static export ([decision](docs/adr/0001-nextjs-static-export.md)); a push deploys nothing by itself, on any branch.
 
 For an externally maintained dependency policy, supply the trusted checker/policy directory and the trusted exceptions directory as separate named Docker build contexts. These files are not stored in or fetched by the public repository:
 

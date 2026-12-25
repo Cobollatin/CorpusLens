@@ -48,4 +48,4 @@ ESLint refuses an import that goes the other way.
 
 ## Deployment
 
-Vercel serves the site when the project's root directory is `web`. `vercel.json` sets the build command, the redirects from `/` and the security headers. Branches under `claude/` do not deploy. The release itself, the switch that keeps it off and the private preview are in [the deployment guide](../docs/DEPLOYMENT.md). The API must allow the exact origin of the site through `Cors__AllowedOrigins__0`.
+Vercel serves the site when the project's root directory is `web`. `vercel.json` sets the build command, the redirects from `/` and the security headers. A push deploys nothing by itself. The release itself, the switch that keeps it off and the private preview are in [the deployment guide](../docs/DEPLOYMENT.md). The API must allow the exact origin of the site through `Cors__AllowedOrigins__0`.

@@ -11,6 +11,7 @@ export interface PageOptions {
 const texts = {
   en: {
     field: 'Search the Bible',
+    preview: /^Preview \d/,
     citation: 'John 3:16',
     words: 'love that never ends',
     wordsMode: 'Words',
@@ -27,6 +28,7 @@ const texts = {
   },
   es: {
     field: 'Buscar en la Biblia',
+    preview: /^Vista previa \d/,
     citation: 'Juan 3:16',
     words: 'amor de Dios por el mundo',
     wordsMode: 'Palabras',
@@ -86,6 +88,7 @@ test('the start page', async ({ page, language, colorScheme, t }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', language);
   await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`));
   await expect(page.getByRole('searchbox', { name: t.field })).toBeEmpty();
+  await expect(page.getByText(t.preview)).toBeVisible();
   await looksRight(page, 'start');
 });
 

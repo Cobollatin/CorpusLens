@@ -16,6 +16,7 @@ export interface Dictionary {
   readonly metadata: { readonly title: string; readonly description: string };
   readonly skipToContent: string;
   readonly home: string;
+  readonly preview: (version: string) => string;
   readonly languageMenu: string;
   readonly languageNames: Readonly<Record<Language, string>>;
   readonly theme: {

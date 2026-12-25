@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Providers } from '@/app/providers';
 import type { Language } from '@/domain/language';
+import { previewVersion } from '@/features/shell/preview-version';
 import { SiteHeader } from '@/features/shell/site-header';
 
 import { SearchPage } from './search-page';
@@ -46,6 +47,7 @@ describe('searching', () => {
   it('sends nothing until somebody asks', () => {
     open();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/passage you have in mind/);
+    expect(screen.getByText(`Preview ${previewVersion}`)).toBeVisible();
     expect(requests).toEqual([]);
   });
 

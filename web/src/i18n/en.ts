@@ -8,6 +8,7 @@ export const en: Dictionary = {
   },
   skipToContent: 'Skip to the content',
   home: 'CorpusLens home',
+  preview: (version) => `Preview ${version}`,
   languageMenu: 'Language',
   languageNames: { en: 'English', es: 'Spanish' },
   theme: {

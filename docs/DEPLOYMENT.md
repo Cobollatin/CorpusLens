@@ -19,7 +19,7 @@ The worker, Caddy, the database schema, `.env`, the wallet and the snapshots are
 2. Create the GitHub environments `production-api` and `production-web`. Limit both to `main` and add a required reviewer.
 3. Add the secrets below to their environment, not to the repository, and add the variables to the repository.
 4. Make sure that the runner can reach the host. The runbook limits SSH to known addresses, and GitHub's own runners have none that are fixed. Use a self-hosted runner that only this workflow can use, and put its label in `OCI_DEPLOY_RUNNER`. Do not open SSH to every address.
-5. If the Vercel project is connected to Git, set `git.deploymentEnabled` to `false` in `web/vercel.json`. Otherwise a push to `main` is released twice, once without the gates.
+5. Leave `git.deploymentEnabled` in `web/vercel.json` at `false`. It keeps a Vercel project that is connected to Git from releasing a push to `main` by itself, without the gates.
 6. Run the workflow by hand with `mode: check`, then set `CORPUSLENS_CD_ENABLED` to `true`.
 
 To turn it off again, delete the variable.
@@ -50,10 +50,24 @@ There is no OpenID Connect sign-in here, and no job asks for an identity token. 
 The review of the rights to display the text is still open, so a preview with the real text must stay private. `deploy/preview/compose.yaml` runs the web app and the API on one host and listens on that host only:
 
 ```sh
-CORPUSLENS_SNAPSHOTS=<folder with the two snapshots> docker compose -f deploy/preview/compose.yaml up --build --detach
+export CORPUSLENS_SNAPSHOTS=<folder with the two snapshots>
+export CORPUSLENS_PREVIEW_TAG=$(git rev-parse --short HEAD)
+docker compose -f deploy/preview/compose.yaml up --build --detach --wait   # returns when the page and the API answer
+curl -s -o /dev/null -D - http://127.0.0.1:8324/en | grep -i 'http/\|robots'   # 200, noindex
+curl -s http://127.0.0.1:8324/api/v1/health
 ```
 
-It has no sign-in of its own. Put it behind the sign-in gateway that the other private previews use, and point the gateway at `127.0.0.1:8324` (`CORPUSLENS_PREVIEW_PORT` changes the port). The gateway should pass on `Accept-Language`. Do not open the port to a network. The preview has no database and no OpenAI key, so it searches by words and by reference and says so.
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `CORPUSLENS_SNAPSHOTS` | none, it must be set | Folder with `nwt_E.snapshot.json` and `nwt_S.snapshot.json`, readable by every user of the host's Docker containers. It is mounted read-only |
+| `CORPUSLENS_PREVIEW_TAG` | `local` | Tag of both images. Set it for every release, so that the earlier ones stay |
+| `CORPUSLENS_PREVIEW_PORT` | `8324` | Port on `127.0.0.1` |
+
+It has no sign-in of its own. Put it behind the sign-in gateway that the other private previews use, and let the gateway cover the whole host name, `/api/` included, because the API is where the text comes from. Check that before you give anybody the address: signed out, both `/en` and `/api/v1/chapters/E/43/3` must refuse. The gateway should pass on `Accept-Language`. Do not open the port to a network. The preview has no database and no OpenAI key, so it searches by words and by reference and says so. The images and the pages hold none of the text; it is only in the snapshots.
+
+**Back up:** nothing is stored, so there is nothing to save but the snapshots, which the worker can make again from the EPUBs. Keep a copy of the folder outside Git.
+
+**Go back:** set `CORPUSLENS_PREVIEW_TAG` to the earlier tag and run `docker compose -f deploy/preview/compose.yaml up --no-build --detach --wait`. `docker image ls corpuslens-preview-web` lists the tags. `docker compose -f deploy/preview/compose.yaml down` stops the preview; run it with the same variables set.
 
 A preview on Vercel is for the pages alone: it calls the public API, which refuses origins that are not in its CORS list.
 

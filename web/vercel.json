@@ -45,13 +45,6 @@
     }
   ],
   "git": {
-    "deploymentEnabled": {
-      "chore/cs-x3-corpuslens": false,
-      "feat/ui-x6-material": false,
-      "chore/search-citation-qa": false,
-      "chore/query-boundary-qa-144": false,
-      "fix/unicode-search-quality": false,
-      "claude/**": false
-    }
+    "deploymentEnabled": false
   }
 }
