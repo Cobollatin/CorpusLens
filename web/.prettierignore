@@ -5,3 +5,5 @@
 /out-tsc
 /package-lock.json
 /public/config.js
+openapi
+testing/api

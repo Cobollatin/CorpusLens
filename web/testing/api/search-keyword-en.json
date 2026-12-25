@@ -1,0 +1,302 @@
+{
+  "results": [
+    {
+      "reference": "1 Corinthians 13:4-8",
+      "bookName": "1 Corinthians",
+      "chapter": 13,
+      "section": "What love is like",
+      "score": 0.0035803278688524595,
+      "denseRrf": 0,
+      "lexicalRrf": 0.003278688524590164,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow3Step1",
+        "SlidingWindow5Step2",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "46013004",
+          "number": 4,
+          "text": "Love is patient and love is kind. It does not envy, it does not boast and it is not proud.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=46013004&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/46/13#v=46:13:4"
+        },
+        {
+          "id": "46013005",
+          "number": 5,
+          "text": "It is not rude, it does not look after its own interests, it is slow to anger and keeps no list of wrongs.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=46013005&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/46/13#v=46:13:5"
+        },
+        {
+          "id": "46013006",
+          "number": 6,
+          "text": "Love takes no joy in what is unjust. It is glad when the truth wins.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=46013006&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/46/13#v=46:13:6"
+        },
+        {
+          "id": "46013007",
+          "number": 7,
+          "text": "It bears everything, trusts, hopes and holds on.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=46013007&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/46/13#v=46:13:7"
+        },
+        {
+          "id": "46013008",
+          "number": 8,
+          "text": "Love never comes to an end.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=46013008&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/46/13#v=46:13:8"
+        }
+      ]
+    },
+    {
+      "reference": "John 3:14-18",
+      "bookName": "John",
+      "chapter": 3,
+      "section": "Love for the world",
+      "score": 0.003466666666666667,
+      "denseRrf": 0,
+      "lexicalRrf": 0.0031746031746031746,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow3Step1",
+        "SlidingWindow5Step2",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "43003014",
+          "number": 14,
+          "text": "Moses once raised the serpent in the desert, and the Son of man must be raised in the same way,",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=43003014&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/43/3#v=43:3:14"
+        },
+        {
+          "id": "43003015",
+          "number": 15,
+          "text": "so that all who put faith in him may have life without end.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=43003015&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/43/3#v=43:3:15"
+        },
+        {
+          "id": "43003016",
+          "number": 16,
+          "text": "God felt such love for the world that he gave his only Son, so that no one who trusts in him is lost, but all of them live for ever.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=43003016&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/43/3#v=43:3:16"
+        },
+        {
+          "id": "43003017",
+          "number": 17,
+          "text": "God did not send his Son to condemn the world. He sent him so that the world could be saved through him.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=43003017&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/43/3#v=43:3:17"
+        },
+        {
+          "id": "43003018",
+          "number": 18,
+          "text": "Whoever trusts in him is not condemned.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=43003018&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/43/3#v=43:3:18"
+        }
+      ]
+    },
+    {
+      "reference": "Matthew 6:25-29",
+      "bookName": "Matthew",
+      "chapter": 6,
+      "section": "Worry and trust",
+      "score": 0.0029917808219178084,
+      "denseRrf": 0,
+      "lexicalRrf": 0.0027397260273972603,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow3Step1",
+        "SlidingWindow5Step2",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "40006025",
+          "number": 25,
+          "text": "So I tell you, do not be anxious about your life, about food or drink or what to wear. Life is more than a meal, and the body is more than clothes.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=40006025&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/40/6#v=40:6:25"
+        },
+        {
+          "id": "40006026",
+          "number": 26,
+          "text": "Look at the birds. They do not plant or harvest or fill barns, and still your Father feeds them. Are you not worth more than they are?",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=40006026&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/40/6#v=40:6:26"
+        },
+        {
+          "id": "40006027",
+          "number": 27,
+          "text": "Which of you can add one hour to life by worrying about it?",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=40006027&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/40/6#v=40:6:27"
+        },
+        {
+          "id": "40006028",
+          "number": 28,
+          "text": "And why be anxious about clothes? Learn from the wild flowers. They do not work or spin,",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=40006028&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/40/6#v=40:6:28"
+        },
+        {
+          "id": "40006029",
+          "number": 29,
+          "text": "yet a king in all his splendour was never dressed as well as one of them.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=40006029&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/40/6#v=40:6:29"
+        }
+      ]
+    },
+    {
+      "reference": "Psalms 23:1-6",
+      "bookName": "Psalms",
+      "chapter": 23,
+      "section": "A shepherd and a table",
+      "score": 0.0029295774647887327,
+      "denseRrf": 0,
+      "lexicalRrf": 0.0028169014084507044,
+      "layers": [
+        "SlidingWindow5Step2",
+        "SingleVerse",
+        "SlidingWindow3Step1",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "19023001",
+          "number": 1,
+          "text": "The Lord looks after me the way a shepherd does, so I am missing nothing.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=19023001&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/19/23#v=19:23:1"
+        },
+        {
+          "id": "19023002",
+          "number": 2,
+          "text": "He finds green fields where I can rest and walks me beside quiet water.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=19023002&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/19/23#v=19:23:2"
+        },
+        {
+          "id": "19023003",
+          "number": 3,
+          "text": "He gives me my strength back and shows me the right road, because that is who he is.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=19023003&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/19/23#v=19:23:3"
+        },
+        {
+          "id": "19023004",
+          "number": 4,
+          "text": "Even when the valley is as dark as death, I am not afraid. You are with me, and your staff keeps me steady.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=19023004&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/19/23#v=19:23:4"
+        },
+        {
+          "id": "19023005",
+          "number": 5,
+          "text": "You set a table for me while my enemies look on. You welcome me with oil and fill my cup to the brim.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=19023005&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/19/23#v=19:23:5"
+        },
+        {
+          "id": "19023006",
+          "number": 6,
+          "text": "Kindness and loyal love will stay close to me all my life, and the house of the Lord will always be my home.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=19023006&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/19/23#v=19:23:6"
+        }
+      ]
+    },
+    {
+      "reference": "Romans 8:35-39",
+      "bookName": "Romans",
+      "chapter": 8,
+      "section": "Nothing can part us from love",
+      "score": 0.0026000000000000007,
+      "denseRrf": 0,
+      "lexicalRrf": 0.002380952380952381,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow5Step2",
+        "SlidingWindow3Step1",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "45008035",
+          "number": 35,
+          "text": "What could part us from the love of Christ? Trouble, distress, hunger, danger or the sword?",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=45008035&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/45/8#v=45:8:35"
+        },
+        {
+          "id": "45008036",
+          "number": 36,
+          "text": "People treat us like sheep on the way to slaughter,",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=45008036&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/45/8#v=45:8:36"
+        },
+        {
+          "id": "45008037",
+          "number": 37,
+          "text": "yet in all of this we win completely through the one who loved us.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=45008037&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/45/8#v=45:8:37"
+        },
+        {
+          "id": "45008038",
+          "number": 38,
+          "text": "I am sure of it: not death or life, not the present or the future, not any power,",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=45008038&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/45/8#v=45:8:38"
+        },
+        {
+          "id": "45008039",
+          "number": 39,
+          "text": "not height or depth, nor anything else in creation can part us from the love of God.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=45008039&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/45/8#v=45:8:39"
+        }
+      ]
+    }
+  ],
+  "citation": null,
+  "degradedToLexicalOnly": false,
+  "cacheState": "lexical mode",
+  "coverageStatus": "Audited EN and ES snapshots loaded",
+  "mode": "Lexical"
+}

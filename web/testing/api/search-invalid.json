@@ -1,0 +1,11 @@
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "Invalid search request",
+  "status": 400,
+  "errors": {
+    "query": [
+      "Query is required."
+    ]
+  },
+  "error": "Query is required."
+}

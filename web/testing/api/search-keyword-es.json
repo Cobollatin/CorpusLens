@@ -1,0 +1,278 @@
+{
+  "results": [
+    {
+      "reference": "Juan 3:14-18",
+      "bookName": "Juan",
+      "chapter": 3,
+      "section": "Amor por el mundo",
+      "score": 0.003466666666666667,
+      "denseRrf": 0,
+      "lexicalRrf": 0.003278688524590164,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow3Step1",
+        "SlidingWindow5Step2",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "43003014",
+          "number": 14,
+          "text": "Moisés levantó una vez la serpiente en el desierto, y del mismo modo debe ser levantado el Hijo del hombre,",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=43003014&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/43/3#v=43:3:14"
+        },
+        {
+          "id": "43003015",
+          "number": 15,
+          "text": "para que todos los que pongan fe en él tengan una vida sin fin.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=43003015&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/43/3#v=43:3:15"
+        },
+        {
+          "id": "43003016",
+          "number": 16,
+          "text": "Dios sintió tanto amor por el mundo que dio a su único Hijo, para que nadie que confíe en él se pierda, sino que todos vivan para siempre.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=43003016&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/43/3#v=43:3:16"
+        },
+        {
+          "id": "43003017",
+          "number": 17,
+          "text": "Dios no envió a su Hijo a condenar al mundo. Lo envió para que el mundo pudiera salvarse por medio de él.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=43003017&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/43/3#v=43:3:17"
+        },
+        {
+          "id": "43003018",
+          "number": 18,
+          "text": "Quien confía en él no es condenado.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=43003018&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/43/3#v=43:3:18"
+        }
+      ]
+    },
+    {
+      "reference": "Romanos 8:35-39",
+      "bookName": "Romanos",
+      "chapter": 8,
+      "section": "Nada puede apartarnos del amor",
+      "score": 0.003211764705882353,
+      "denseRrf": 0,
+      "lexicalRrf": 0.0029411764705882353,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow3Step1",
+        "SlidingWindow5Step2",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "45008035",
+          "number": 35,
+          "text": "¿Qué podría apartarnos del amor de Cristo? ¿La dificultad, la angustia, el hambre, el peligro o la espada?",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=45008035&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/45/8#v=45:8:35"
+        },
+        {
+          "id": "45008036",
+          "number": 36,
+          "text": "Nos tratan como a ovejas camino del matadero,",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=45008036&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/45/8#v=45:8:36"
+        },
+        {
+          "id": "45008037",
+          "number": 37,
+          "text": "y sin embargo en todo esto vencemos por completo gracias al que nos amó.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=45008037&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/45/8#v=45:8:37"
+        },
+        {
+          "id": "45008038",
+          "number": 38,
+          "text": "Estoy seguro: ni la muerte ni la vida, ni el presente ni el futuro, ni ningún poder,",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=45008038&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/45/8#v=45:8:38"
+        },
+        {
+          "id": "45008039",
+          "number": 39,
+          "text": "ni lo alto ni lo profundo, ni ninguna otra cosa creada puede apartarnos del amor de Dios.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=45008039&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/45/8#v=45:8:39"
+        }
+      ]
+    },
+    {
+      "reference": "Filipenses 4:6-7",
+      "bookName": "Filipenses",
+      "chapter": 4,
+      "section": "Paz en lugar de angustia",
+      "score": 0.0029120000000000005,
+      "denseRrf": 0,
+      "lexicalRrf": 0.002777777777777778,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow5Step2",
+        "SlidingWindow3Step1",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "50004006",
+          "number": 6,
+          "text": "No se angustien por nada. Díganle a Dios lo que necesitan, en oración y con gratitud,",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=50004006&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/50/4#v=50:4:6"
+        },
+        {
+          "id": "50004007",
+          "number": 7,
+          "text": "y la paz de Dios, que va más allá de lo que una mente puede comprender, montará guardia sobre sus corazones.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=50004007&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/50/4#v=50:4:7"
+        }
+      ]
+    },
+    {
+      "reference": "1 Corintios 13:4-8",
+      "bookName": "1 Corintios",
+      "chapter": 13,
+      "section": "Cómo es el amor",
+      "score": 0.002873684210526316,
+      "denseRrf": 0,
+      "lexicalRrf": 0.002631578947368421,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow5Step2",
+        "SlidingWindow3Step1",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "46013004",
+          "number": 4,
+          "text": "El amor es paciente y el amor es bondadoso. No envidia, no presume y no es orgulloso.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=46013004&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/46/13#v=46:13:4"
+        },
+        {
+          "id": "46013005",
+          "number": 5,
+          "text": "No es grosero, no busca su propio interés, tarda en enojarse y no lleva una lista de ofensas.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=46013005&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/46/13#v=46:13:5"
+        },
+        {
+          "id": "46013006",
+          "number": 6,
+          "text": "El amor no se alegra de lo injusto. Se alegra cuando gana la verdad.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=46013006&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/46/13#v=46:13:6"
+        },
+        {
+          "id": "46013007",
+          "number": 7,
+          "text": "Todo lo soporta, confía, espera y resiste.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=46013007&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/46/13#v=46:13:7"
+        },
+        {
+          "id": "46013008",
+          "number": 8,
+          "text": "El amor nunca llega a su fin.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=46013008&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/46/13#v=46:13:8"
+        }
+      ]
+    },
+    {
+      "reference": "Salmos 23:1-6",
+      "bookName": "Salmos",
+      "chapter": 23,
+      "section": "Un pastor y una mesa",
+      "score": 0.002569411764705883,
+      "denseRrf": 0,
+      "lexicalRrf": 0.0023529411764705885,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow3Step1",
+        "SlidingWindow5Step2",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "19023001",
+          "number": 1,
+          "text": "El Señor me cuida como un pastor, así que nada me falta.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=19023001&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/19/23#v=19:23:1"
+        },
+        {
+          "id": "19023002",
+          "number": 2,
+          "text": "Encuentra campos verdes donde puedo descansar y me lleva junto a aguas tranquilas.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=19023002&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/19/23#v=19:23:2"
+        },
+        {
+          "id": "19023003",
+          "number": 3,
+          "text": "Me devuelve las fuerzas y me muestra el camino correcto, porque él es así.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=19023003&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/19/23#v=19:23:3"
+        },
+        {
+          "id": "19023004",
+          "number": 4,
+          "text": "Aunque el valle sea oscuro como la muerte, no tengo miedo. Tú estás conmigo y tu vara me da firmeza.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=19023004&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/19/23#v=19:23:4"
+        },
+        {
+          "id": "19023005",
+          "number": 5,
+          "text": "Me preparas una mesa mientras mis enemigos miran. Me recibes con aceite y llenas mi copa hasta el borde.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=19023005&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/19/23#v=19:23:5"
+        },
+        {
+          "id": "19023006",
+          "number": 6,
+          "text": "La bondad y el amor leal irán a mi lado toda la vida, y la casa del Señor será siempre mi hogar.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=19023006&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/19/23#v=19:23:6"
+        }
+      ]
+    }
+  ],
+  "citation": null,
+  "degradedToLexicalOnly": false,
+  "cacheState": "lexical mode",
+  "coverageStatus": "Audited EN and ES snapshots loaded",
+  "mode": "Lexical"
+}

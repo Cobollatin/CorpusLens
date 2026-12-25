@@ -16,4 +16,7 @@ COPY --chown=app:app tests/CorpusLens.UnitTests/*.csproj tests/CorpusLens.UnitTe
 RUN dotnet restore CorpusLens.sln --locked-mode
 COPY --chown=app:app src/ src/
 COPY --chown=app:app tests/ tests/
+# The web client's copy of the API contract, which the tests compare with this API.
+COPY --chown=app:app web/openapi/ web/openapi/
+COPY --chown=app:app web/testing/ web/testing/
 CMD ["sh", "-ec", "dotnet build CorpusLens.sln --configuration Release --no-restore && dotnet test CorpusLens.sln --configuration Release --no-build --no-restore"]

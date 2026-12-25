@@ -1,0 +1,75 @@
+{
+  "results": [
+    {
+      "reference": "Matthew 6:33-34",
+      "bookName": "Matthew",
+      "chapter": 6,
+      "section": "First things first",
+      "score": 0.0035803278688524595,
+      "denseRrf": 0,
+      "lexicalRrf": 0.003278688524590164,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow3Step1",
+        "SlidingWindow5Step2",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "40006033",
+          "number": 33,
+          "text": "Put the Kingdom and what is right first, and the rest will be given to you as well.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=40006033&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/40/6#v=40:6:33"
+        },
+        {
+          "id": "40006034",
+          "number": 34,
+          "text": "So do not be anxious about tomorrow. Tomorrow will bring its own worries, and today has enough of its own.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=40006034&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/40/6#v=40:6:34"
+        }
+      ]
+    },
+    {
+      "reference": "Philippians 4:6-7",
+      "bookName": "Philippians",
+      "chapter": 4,
+      "section": "Peace instead of anxiety",
+      "score": 0.0033600000000000006,
+      "denseRrf": 0,
+      "lexicalRrf": 0.003076923076923077,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow3Step1",
+        "SlidingWindow5Step2",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "50004006",
+          "number": 6,
+          "text": "Do not be anxious over anything. Tell God what you need, in prayer and with thanks,",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=50004006&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/50/4#v=50:4:6"
+        },
+        {
+          "id": "50004007",
+          "number": 7,
+          "text": "and the peace of God, which goes beyond what a mind can grasp, will stand guard over your hearts.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=50004007&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/50/4#v=50:4:7"
+        }
+      ]
+    }
+  ],
+  "citation": null,
+  "degradedToLexicalOnly": true,
+  "cacheState": "Phase 6 backfill pending",
+  "coverageStatus": "Audited EN and ES snapshots loaded",
+  "mode": "Hybrid"
+}

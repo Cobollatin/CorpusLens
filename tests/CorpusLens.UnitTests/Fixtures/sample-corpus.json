@@ -1,0 +1,236 @@
+{
+  "about": "Sample text written for the tests of this repository. It is not a published translation and not the corpus.",
+  "passages": [
+    {
+      "book": 19,
+      "chapter": 23,
+      "firstVerse": 1,
+      "E": {
+        "bookName": "Psalms",
+        "heading": "A shepherd and a table",
+        "verses": [
+          "The Lord looks after me the way a shepherd does, so I am missing nothing.",
+          "He finds green fields where I can rest and walks me beside quiet water.",
+          "He gives me my strength back and shows me the right road, because that is who he is.",
+          "Even when the valley is as dark as death, I am not afraid. You are with me, and your staff keeps me steady.",
+          "You set a table for me while my enemies look on. You welcome me with oil and fill my cup to the brim.",
+          "Kindness and loyal love will stay close to me all my life, and the house of the Lord will always be my home."
+        ]
+      },
+      "S": {
+        "bookName": "Salmos",
+        "heading": "Un pastor y una mesa",
+        "verses": [
+          "El Señor me cuida como un pastor, así que nada me falta.",
+          "Encuentra campos verdes donde puedo descansar y me lleva junto a aguas tranquilas.",
+          "Me devuelve las fuerzas y me muestra el camino correcto, porque él es así.",
+          "Aunque el valle sea oscuro como la muerte, no tengo miedo. Tú estás conmigo y tu vara me da firmeza.",
+          "Me preparas una mesa mientras mis enemigos miran. Me recibes con aceite y llenas mi copa hasta el borde.",
+          "La bondad y el amor leal irán a mi lado toda la vida, y la casa del Señor será siempre mi hogar."
+        ]
+      }
+    },
+    {
+      "book": 21,
+      "chapter": 3,
+      "firstVerse": 1,
+      "E": {
+        "bookName": "Ecclesiastes",
+        "heading": "A time for everything",
+        "verses": [
+          "Everything has its season, and every matter under the sky has its hour:",
+          "an hour to be born and an hour to die, an hour to plant and an hour to pull up what was planted,",
+          "an hour to wound and an hour to heal, an hour to take down and an hour to build,",
+          "an hour to cry and an hour to laugh, an hour to grieve and an hour to dance."
+        ]
+      },
+      "S": {
+        "bookName": "Eclesiastés",
+        "heading": "Un tiempo para todo",
+        "verses": [
+          "Todo tiene su temporada, y cada asunto bajo el cielo tiene su hora:",
+          "hora de nacer y hora de morir, hora de plantar y hora de arrancar lo plantado,",
+          "hora de herir y hora de sanar, hora de derribar y hora de construir,",
+          "hora de llorar y hora de reír, hora de lamentar y hora de bailar."
+        ]
+      }
+    },
+    {
+      "book": 40,
+      "chapter": 6,
+      "firstVerse": 25,
+      "E": {
+        "bookName": "Matthew",
+        "heading": "Worry and trust",
+        "verses": [
+          "So I tell you, do not be anxious about your life, about food or drink or what to wear. Life is more than a meal, and the body is more than clothes.",
+          "Look at the birds. They do not plant or harvest or fill barns, and still your Father feeds them. Are you not worth more than they are?",
+          "Which of you can add one hour to life by worrying about it?",
+          "And why be anxious about clothes? Learn from the wild flowers. They do not work or spin,",
+          "yet a king in all his splendour was never dressed as well as one of them."
+        ]
+      },
+      "S": {
+        "bookName": "Mateo",
+        "heading": "Preocupación y confianza",
+        "verses": [
+          "Por eso les digo: no se angustien por su vida, por la comida, la bebida o la ropa. La vida es más que un plato, y el cuerpo es más que un vestido.",
+          "Miren las aves. No siembran ni cosechan ni llenan graneros, y aun así su Padre les da de comer. ¿No valen ustedes más que ellas?",
+          "¿Quién de ustedes puede sumar una hora a su vida a fuerza de preocuparse?",
+          "¿Y por qué angustiarse por la ropa? Aprendan de las flores silvestres. No trabajan ni hilan,",
+          "y sin embargo un rey en todo su esplendor nunca vistió tan bien como una de ellas."
+        ]
+      }
+    },
+    {
+      "book": 40,
+      "chapter": 6,
+      "firstVerse": 33,
+      "E": {
+        "bookName": "Matthew",
+        "heading": "First things first",
+        "verses": [
+          "Put the Kingdom and what is right first, and the rest will be given to you as well.",
+          "So do not be anxious about tomorrow. Tomorrow will bring its own worries, and today has enough of its own."
+        ]
+      },
+      "S": {
+        "bookName": "Mateo",
+        "heading": "Lo primero es lo primero",
+        "verses": [
+          "Pongan primero el Reino y lo que es justo, y lo demás también se les dará.",
+          "Así que no se angustien por el mañana. El mañana traerá sus propias preocupaciones, y el día de hoy ya tiene bastante."
+        ]
+      }
+    },
+    {
+      "book": 42,
+      "chapter": 15,
+      "firstVerse": 20,
+      "E": {
+        "bookName": "Luke",
+        "heading": "A lost son comes home",
+        "verses": [
+          "So the son set out for home. He was still far away when his father saw him, and he ran to him, held him and kissed him.",
+          "The son said: Father, I have done wrong. I do not deserve to be called your son.",
+          "But the father told his servants: Quick, bring the best robe. Put a ring on his hand and sandals on his feet.",
+          "Prepare the feast, and let us eat and be glad.",
+          "This son of mine was dead and is alive again. He was lost and has been found. And the celebration began."
+        ]
+      },
+      "S": {
+        "bookName": "Lucas",
+        "heading": "Un hijo perdido vuelve a casa",
+        "verses": [
+          "Así que el hijo se puso en camino a casa. Aún estaba lejos cuando su padre lo vio, corrió hacia él, lo abrazó y lo besó.",
+          "El hijo le dijo: Padre, he hecho mal. No merezco que me llamen hijo tuyo.",
+          "Pero el padre dijo a sus siervos: Rápido, traigan la mejor túnica. Pónganle un anillo en la mano y sandalias en los pies.",
+          "Preparen el banquete, comamos y alegrémonos.",
+          "Este hijo mío estaba muerto y vive de nuevo. Estaba perdido y ha sido hallado. Y comenzó la fiesta."
+        ]
+      }
+    },
+    {
+      "book": 43,
+      "chapter": 3,
+      "firstVerse": 14,
+      "E": {
+        "bookName": "John",
+        "heading": "Love for the world",
+        "verses": [
+          "Moses once raised the serpent in the desert, and the Son of man must be raised in the same way,",
+          "so that all who put faith in him may have life without end.",
+          "God felt such love for the world that he gave his only Son, so that no one who trusts in him is lost, but all of them live for ever.",
+          "God did not send his Son to condemn the world. He sent him so that the world could be saved through him.",
+          "Whoever trusts in him is not condemned."
+        ]
+      },
+      "S": {
+        "bookName": "Juan",
+        "heading": "Amor por el mundo",
+        "verses": [
+          "Moisés levantó una vez la serpiente en el desierto, y del mismo modo debe ser levantado el Hijo del hombre,",
+          "para que todos los que pongan fe en él tengan una vida sin fin.",
+          "Dios sintió tanto amor por el mundo que dio a su único Hijo, para que nadie que confíe en él se pierda, sino que todos vivan para siempre.",
+          "Dios no envió a su Hijo a condenar al mundo. Lo envió para que el mundo pudiera salvarse por medio de él.",
+          "Quien confía en él no es condenado."
+        ]
+      }
+    },
+    {
+      "book": 45,
+      "chapter": 8,
+      "firstVerse": 35,
+      "E": {
+        "bookName": "Romans",
+        "heading": "Nothing can part us from love",
+        "verses": [
+          "What could part us from the love of Christ? Trouble, distress, hunger, danger or the sword?",
+          "People treat us like sheep on the way to slaughter,",
+          "yet in all of this we win completely through the one who loved us.",
+          "I am sure of it: not death or life, not the present or the future, not any power,",
+          "not height or depth, nor anything else in creation can part us from the love of God."
+        ]
+      },
+      "S": {
+        "bookName": "Romanos",
+        "heading": "Nada puede apartarnos del amor",
+        "verses": [
+          "¿Qué podría apartarnos del amor de Cristo? ¿La dificultad, la angustia, el hambre, el peligro o la espada?",
+          "Nos tratan como a ovejas camino del matadero,",
+          "y sin embargo en todo esto vencemos por completo gracias al que nos amó.",
+          "Estoy seguro: ni la muerte ni la vida, ni el presente ni el futuro, ni ningún poder,",
+          "ni lo alto ni lo profundo, ni ninguna otra cosa creada puede apartarnos del amor de Dios."
+        ]
+      }
+    },
+    {
+      "book": 46,
+      "chapter": 13,
+      "firstVerse": 4,
+      "E": {
+        "bookName": "1 Corinthians",
+        "heading": "What love is like",
+        "verses": [
+          "Love is patient and love is kind. It does not envy, it does not boast and it is not proud.",
+          "It is not rude, it does not look after its own interests, it is slow to anger and keeps no list of wrongs.",
+          "Love takes no joy in what is unjust. It is glad when the truth wins.",
+          "It bears everything, trusts, hopes and holds on.",
+          "Love never comes to an end."
+        ]
+      },
+      "S": {
+        "bookName": "1 Corintios",
+        "heading": "Cómo es el amor",
+        "verses": [
+          "El amor es paciente y el amor es bondadoso. No envidia, no presume y no es orgulloso.",
+          "No es grosero, no busca su propio interés, tarda en enojarse y no lleva una lista de ofensas.",
+          "El amor no se alegra de lo injusto. Se alegra cuando gana la verdad.",
+          "Todo lo soporta, confía, espera y resiste.",
+          "El amor nunca llega a su fin."
+        ]
+      }
+    },
+    {
+      "book": 50,
+      "chapter": 4,
+      "firstVerse": 6,
+      "E": {
+        "bookName": "Philippians",
+        "heading": "Peace instead of anxiety",
+        "verses": [
+          "Do not be anxious over anything. Tell God what you need, in prayer and with thanks,",
+          "and the peace of God, which goes beyond what a mind can grasp, will stand guard over your hearts."
+        ]
+      },
+      "S": {
+        "bookName": "Filipenses",
+        "heading": "Paz en lugar de angustia",
+        "verses": [
+          "No se angustien por nada. Díganle a Dios lo que necesitan, en oración y con gratitud,",
+          "y la paz de Dios, que va más allá de lo que una mente puede comprender, montará guardia sobre sus corazones."
+        ]
+      }
+    }
+  ]
+}

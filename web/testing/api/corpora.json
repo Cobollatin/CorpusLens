@@ -1,0 +1,16 @@
+[
+  {
+    "language": "E",
+    "edition": "English NWT",
+    "available": true,
+    "embeddingsPopulated": false,
+    "phase6BackfillPending": true
+  },
+  {
+    "language": "S",
+    "edition": "Español TNM",
+    "available": true,
+    "embeddingsPopulated": false,
+    "phase6BackfillPending": true
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "results": [
+    {
+      "reference": "John 3:16",
+      "bookName": "John",
+      "chapter": 3,
+      "section": "Love for the world",
+      "score": 1.0034426229508198,
+      "denseRrf": 0,
+      "lexicalRrf": 0.003278688524590164,
+      "layers": [
+        "SingleVerse"
+      ],
+      "verses": [
+        {
+          "id": "43003016",
+          "number": 16,
+          "text": "God felt such love for the world that he gave his only Son, so that no one who trusts in him is lost, but all of them live for ever.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=E&bible=43003016&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/en/wol/b/r1/lp-e/nwtsty/43/3#v=43:3:16"
+        }
+      ]
+    }
+  ],
+  "citation": {
+    "book": 43,
+    "chapter": 3,
+    "startVerse": 16,
+    "endVerse": 16,
+    "bookName": "john",
+    "verseIds": [
+      "43003016"
+    ]
+  },
+  "degradedToLexicalOnly": true,
+  "cacheState": "Phase 6 backfill pending",
+  "coverageStatus": "Audited EN and ES snapshots loaded",
+  "mode": "Hybrid"
+}

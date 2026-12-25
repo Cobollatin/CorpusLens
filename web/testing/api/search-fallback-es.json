@@ -1,0 +1,99 @@
+{
+  "results": [
+    {
+      "reference": "Mateo 6:33-34",
+      "bookName": "Mateo",
+      "chapter": 6,
+      "section": "Lo primero es lo primero",
+      "score": 0.0035803278688524595,
+      "denseRrf": 0,
+      "lexicalRrf": 0.003278688524590164,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow3Step1",
+        "SlidingWindow5Step2",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "40006033",
+          "number": 33,
+          "text": "Pongan primero el Reino y lo que es justo, y lo demás también se les dará.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=40006033&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/40/6#v=40:6:33"
+        },
+        {
+          "id": "40006034",
+          "number": 34,
+          "text": "Así que no se angustien por el mañana. El mañana traerá sus propias preocupaciones, y el día de hoy ya tiene bastante.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=40006034&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/40/6#v=40:6:34"
+        }
+      ]
+    },
+    {
+      "reference": "Romanos 8:35-39",
+      "bookName": "Romanos",
+      "chapter": 8,
+      "section": "Nada puede apartarnos del amor",
+      "score": 0.003466666666666667,
+      "denseRrf": 0,
+      "lexicalRrf": 0.0031746031746031746,
+      "layers": [
+        "SingleVerse",
+        "SlidingWindow3Step1",
+        "SlidingWindow5Step2",
+        "PericopeSection"
+      ],
+      "verses": [
+        {
+          "id": "45008035",
+          "number": 35,
+          "text": "¿Qué podría apartarnos del amor de Cristo? ¿La dificultad, la angustia, el hambre, el peligro o la espada?",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=45008035&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/45/8#v=45:8:35"
+        },
+        {
+          "id": "45008036",
+          "number": 36,
+          "text": "Nos tratan como a ovejas camino del matadero,",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=45008036&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/45/8#v=45:8:36"
+        },
+        {
+          "id": "45008037",
+          "number": 37,
+          "text": "y sin embargo en todo esto vencemos por completo gracias al que nos amó.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=45008037&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/45/8#v=45:8:37"
+        },
+        {
+          "id": "45008038",
+          "number": 38,
+          "text": "Estoy seguro: ni la muerte ni la vida, ni el presente ni el futuro, ni ningún poder,",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=45008038&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/45/8#v=45:8:38"
+        },
+        {
+          "id": "45008039",
+          "number": 39,
+          "text": "ni lo alto ni lo profundo, ni ninguna otra cosa creada puede apartarnos del amor de Dios.",
+          "isPrimaryHighlight": false,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=45008039&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/45/8#v=45:8:39"
+        }
+      ]
+    }
+  ],
+  "citation": null,
+  "degradedToLexicalOnly": true,
+  "cacheState": "Phase 6 backfill pending",
+  "coverageStatus": "Audited EN and ES snapshots loaded",
+  "mode": "Hybrid"
+}

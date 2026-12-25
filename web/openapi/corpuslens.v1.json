@@ -1,0 +1,685 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "CorpusLens API",
+    "description": "Search of an English and a Spanish corpus by citation, keyword and meaning.",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "CorpusLens"
+        ],
+        "operationId": "getHealth",
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/corpora": {
+      "get": {
+        "tags": [
+          "CorpusLens"
+        ],
+        "operationId": "listCorpora",
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CorpusInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chapters/{lang}/{book}/{chapter}": {
+      "get": {
+        "tags": [
+          "CorpusLens"
+        ],
+        "operationId": "getChapter",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "book",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "chapter",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/citations": {
+      "get": {
+        "tags": [
+          "CorpusLens"
+        ],
+        "operationId": "parseCitation",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search": {
+      "post": {
+        "tags": [
+          "CorpusLens"
+        ],
+        "operationId": "search",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SearchQuery"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChapterResponse": {
+        "required": [
+          "language",
+          "book",
+          "chapter",
+          "verses"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string"
+          },
+          "book": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "chapter": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "verses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChapterVerse"
+            }
+          }
+        }
+      },
+      "ChapterVerse": {
+        "required": [
+          "id",
+          "number",
+          "text",
+          "bookName",
+          "jwLink",
+          "wolLink"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "text": {
+            "type": "string"
+          },
+          "bookName": {
+            "type": "string"
+          },
+          "jwLink": {
+            "type": "string"
+          },
+          "wolLink": {
+            "type": "string"
+          }
+        }
+      },
+      "Citation": {
+        "required": [
+          "book",
+          "chapter",
+          "startVerse",
+          "endVerse",
+          "bookName"
+        ],
+        "type": "object",
+        "properties": {
+          "book": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "chapter": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startVerse": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endVerse": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bookName": {
+            "type": "string"
+          },
+          "verseIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CitationResponse": {
+        "required": [
+          "citation"
+        ],
+        "type": "object",
+        "properties": {
+          "citation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Citation"
+              }
+            ]
+          }
+        }
+      },
+      "CorpusInfo": {
+        "required": [
+          "language",
+          "edition",
+          "available",
+          "embeddingsPopulated",
+          "phase6BackfillPending"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string"
+          },
+          "edition": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "embeddingsPopulated": {
+            "type": "boolean"
+          },
+          "phase6BackfillPending": {
+            "type": "boolean"
+          }
+        }
+      },
+      "HealthResponse": {
+        "required": [
+          "status",
+          "phase",
+          "coverage",
+          "embeddingsPopulated",
+          "phase6BackfillPending"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "embeddingsPopulated": {
+            "type": "boolean"
+          },
+          "phase6BackfillPending": {
+            "type": "boolean"
+          }
+        }
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "PassageVerse": {
+        "required": [
+          "id",
+          "number",
+          "text",
+          "isPrimaryHighlight",
+          "jwLink",
+          "wolLink"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "text": {
+            "type": "string"
+          },
+          "isPrimaryHighlight": {
+            "type": "boolean"
+          },
+          "jwLink": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wolLink": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SearchQuery": {
+        "required": [
+          "query",
+          "language",
+          "edition"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "default": "Hybrid"
+          },
+          "query": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "edition": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "default": 10
+          }
+        }
+      },
+      "SearchResponse": {
+        "required": [
+          "results",
+          "citation",
+          "degradedToLexicalOnly",
+          "cacheState",
+          "coverageStatus",
+          "mode"
+        ],
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            }
+          },
+          "citation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Citation"
+              }
+            ]
+          },
+          "degradedToLexicalOnly": {
+            "type": "boolean"
+          },
+          "cacheState": {
+            "type": "string"
+          },
+          "coverageStatus": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          }
+        }
+      },
+      "SearchResult": {
+        "required": [
+          "reference",
+          "bookName",
+          "chapter",
+          "section",
+          "score",
+          "denseRrf",
+          "lexicalRrf",
+          "layers",
+          "verses"
+        ],
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string"
+          },
+          "bookName": {
+            "type": "string"
+          },
+          "chapter": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "section": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "score": {
+            "type": "number",
+            "format": "double"
+          },
+          "denseRrf": {
+            "type": "number",
+            "format": "double"
+          },
+          "lexicalRrf": {
+            "type": "number",
+            "format": "double"
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PassageVerse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "CorpusLens"
+    }
+  ]
+}

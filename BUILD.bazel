@@ -26,6 +26,9 @@ filegroup(
         [
             "src/**",
             "tests/**",
+            # The web client's copy of the API contract. The tests compare it with this API.
+            "web/openapi/**",
+            "web/testing/api/**",
         ],
     ) + [
         ".gitattributes",

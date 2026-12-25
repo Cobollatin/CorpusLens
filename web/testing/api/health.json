@@ -1,0 +1,7 @@
+{
+  "status": "ok",
+  "phase": 5,
+  "coverage": "Audited EN and ES snapshots loaded",
+  "embeddingsPopulated": false,
+  "phase6BackfillPending": true
+}

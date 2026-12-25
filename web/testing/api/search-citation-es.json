@@ -1,0 +1,40 @@
+{
+  "results": [
+    {
+      "reference": "Juan 3:16",
+      "bookName": "Juan",
+      "chapter": 3,
+      "section": "Amor por el mundo",
+      "score": 1.0034426229508198,
+      "denseRrf": 0,
+      "lexicalRrf": 0.003278688524590164,
+      "layers": [
+        "SingleVerse"
+      ],
+      "verses": [
+        {
+          "id": "43003016",
+          "number": 16,
+          "text": "Dios sintió tanto amor por el mundo que dio a su único Hijo, para que nadie que confíe en él se pierda, sino que todos vivan para siempre.",
+          "isPrimaryHighlight": true,
+          "jwLink": "https://www.jw.org/finder?wtlocale=S&bible=43003016&pub=nwtsty",
+          "wolLink": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/43/3#v=43:3:16"
+        }
+      ]
+    }
+  ],
+  "citation": {
+    "book": 43,
+    "chapter": 3,
+    "startVerse": 16,
+    "endVerse": 16,
+    "bookName": "john",
+    "verseIds": [
+      "43003016"
+    ]
+  },
+  "degradedToLexicalOnly": true,
+  "cacheState": "Phase 6 backfill pending",
+  "coverageStatus": "Audited EN and ES snapshots loaded",
+  "mode": "Hybrid"
+}
