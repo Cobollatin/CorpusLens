@@ -80,7 +80,15 @@ async function looksRight(page: Page, name: string) {
   expect(overflow).toBeLessThanOrEqual(0);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
-  await page.screenshot({ path: test.info().outputPath(`${name}.png`), animations: 'disabled' });
+  // The shared UI check reads these names: page, size and "-dark".
+  const size = page.viewportSize();
+  if (!size) throw new Error('the page has no size');
+  const language = (await page.locator('html').getAttribute('lang')) ?? '';
+  const dark = test.info().project.use.colorScheme === 'dark' ? '-dark' : '';
+  await page.screenshot({
+    path: `test-results/ui/${name}-${language}-${size.width}x${size.height}${dark}.png`,
+    animations: 'disabled',
+  });
 }
 
 test('the start page', async ({ page, language, colorScheme, t }) => {

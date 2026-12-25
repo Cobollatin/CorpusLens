@@ -75,4 +75,12 @@ The existing Bazel targets remain the frontend and backend build/test gates. The
 docker compose -f compose.verify.yaml run --build --rm web-e2e
 ```
 
-A small server applies the redirects and headers of `web/vercel.json` and answers with recorded API responses. The tests check the interactions, accessibility and horizontal overflow, and fail on any request that leaves the machine. They do not use a database, API provider, or real corpus. Screenshots are not committed.
+A small server applies the redirects and headers of `web/vercel.json` and answers with recorded API responses. The tests check the interactions, accessibility and horizontal overflow, and fail on any request that leaves the machine. They do not use a database, API provider, or real corpus.
+
+Screenshots are not committed. They are named `<page>-<language>-<width>x<height>[-dark].png`, the form that the shared UI check reads. To keep them, name the container and copy them out:
+
+```sh
+docker compose -f compose.verify.yaml run --build --name corpuslens-web-e2e web-e2e
+docker cp corpuslens-web-e2e:/app/test-results/ui web/test-results/ui
+docker rm corpuslens-web-e2e
+```
