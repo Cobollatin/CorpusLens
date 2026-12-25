@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG TARGETARCH
 WORKDIR /src
 COPY CorpusLens.sln ./
@@ -8,7 +8,7 @@ COPY src/CorpusLens.Api/*.csproj src/CorpusLens.Api/
 RUN dotnet restore src/CorpusLens.Api/CorpusLens.Api.csproj -a $TARGETARCH
 COPY src/ src/
 RUN dotnet publish src/CorpusLens.Api/CorpusLens.Api.csproj -c Release -a $TARGETARCH --no-restore -o /app/publish
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app/publish .
 ENV ASPNETCORE_URLS=http://+:8080

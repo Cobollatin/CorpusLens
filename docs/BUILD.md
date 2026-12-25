@@ -22,7 +22,7 @@ The image has Bazel, Node, the .NET SDK and all locked packages. The gates then 
 | `//:check` | All of the above |
 | `//:release` | `web_bundle.tar`, the Nx production build, and `api_publish.tar`, the published API |
 
-With Bazel or Bazelisk, Node 22 and the .NET 8 SDK on your machine, the same targets run without Docker. Install the packages first with `npm ci` in `web/` and `dotnet restore CorpusLens.sln --locked-mode`.
+With Bazel or Bazelisk, Node 22 and the .NET 10 SDK on your machine, the same targets run without Docker. Install the packages first with `npm ci` in `web/` and `dotnet restore CorpusLens.sln --locked-mode`.
 
 ```sh
 bazel test //:web

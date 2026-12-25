@@ -4,7 +4,7 @@ Read this before exploring. Targeted lookups: `rg -n <symbol>` and line-range re
 
 ## Solution layout
 
-- `CorpusLens.sln` — .NET 8 solution: Core, Infrastructure, Api, Worker, UnitTests.
+- `CorpusLens.sln` — .NET 10 solution: Core, Infrastructure, Api, Worker, UnitTests.
 - `src/CorpusLens.Core/` — domain model: verse/chunk identity (`BBCCCVVV`), chunking pipeline, coverage auditor, snapshot serializer, `NwtEpubCorpusAdapter` (JW CDN discovery + EPUB parse), `PassageRanking` (deterministic RRF ordering and optional adjacent merge).
 - `src/CorpusLens.Infrastructure/` — Oracle persistence (`Persistence/OracleCorpusRepository`, `OracleSchemaRunner` with embedded `001_schema.sql`, `002_text.sql`, `003_hnsw.sql`, `003_ivf_fallback.sql`), `HybridSearch.cs` (Oracle Text + vector fusion, `OpenAiSpendGuard` caps $0.50/$2.00, fail-closed negative/corrupt ledger check), `OperationsMonitoring.cs` (ops-check probes/evaluator), `OpenAiBatchEmbeddingService`, `BatchJsonlBuilder`, `BatchOutputImporter`, `RevisionSwitchoverService`.
 - `src/CorpusLens.Api/` — ASP.NET Core endpoints: health, corpora, citation, chapter browsing, lexical/hybrid search. Snapshot-only mode when no Oracle connection. `ApiHardening.cs`: rate limiting per IP, strict single-origin CORS, input validation, spend guard integration.

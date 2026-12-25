@@ -3,7 +3,7 @@
 ARG BAZEL_IMAGE=gcr.io/bazel-public/bazel:9.4.0@sha256:3a32c5bd5670655b2b6d582abfcd6c41c79116f1662a0d1d4c405b3b9ac774d8
 ARG NODE_IMAGE=node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
 ARG ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
-ARG DOTNET_SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:8.0-bookworm-slim@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+ARG DOTNET_SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:10.0-noble@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60
 
 FROM ${BAZEL_IMAGE} AS bazel
 FROM ${NODE_IMAGE} AS node

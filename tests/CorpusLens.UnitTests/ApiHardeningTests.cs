@@ -258,6 +258,14 @@ public class ApiHardeningTests : IDisposable
     public void InvalidKnownNetworkFailsFast(string value) =>
         Assert.Throws<InvalidOperationException>(() => ApiHardening.ParseNetworks([value]));
 
+    [Theory]
+    [InlineData("203.0.113.77/24", "203.0.113.0")]
+    [InlineData("203.0.113.77/32", "203.0.113.77")]
+    [InlineData("203.0.113.77/0", "0.0.0.0")]
+    [InlineData("2001:db8::5/33", "2001:db8::")]
+    public void KnownNetworkMayBeWrittenAsAnyAddressInIt(string value, string network) =>
+        Assert.Equal(network, Assert.Single(ApiHardening.ParseNetworks([value])).BaseAddress.ToString());
+
     [Fact]
     public async Task SearchDegradesToLexicalWhenSpendCapReached()
     {

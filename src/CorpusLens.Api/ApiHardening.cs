@@ -5,7 +5,7 @@ using CorpusLens.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
-using AspNetIPNetwork = Microsoft.AspNetCore.HttpOverrides.IPNetwork;
+using IPNetwork = System.Net.IPNetwork;
 
 namespace CorpusLens.Api;
 
@@ -37,7 +37,7 @@ public static class ApiHardening
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
             options.ForwardLimit = 1; // exactly one trusted hop: Caddy
             foreach (var network in ParseNetworks(config.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? []))
-                options.KnownNetworks.Add(network);
+                options.KnownIPNetworks.Add(network);
             foreach (var proxy in config.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
                 options.KnownProxies.Add(IPAddress.Parse(proxy.Trim()));
         });
@@ -102,7 +102,7 @@ public static class ApiHardening
         return ip.ToString();
     }
 
-    public static IReadOnlyList<AspNetIPNetwork> ParseNetworks(IEnumerable<string> values) => values
+    public static IReadOnlyList<IPNetwork> ParseNetworks(IEnumerable<string> values) => values
         .Where(v => !string.IsNullOrWhiteSpace(v))
         .Select(v =>
         {
@@ -110,8 +110,20 @@ public static class ApiHardening
             if (parts.Length != 2 || !IPAddress.TryParse(parts[0], out var prefix) || !int.TryParse(parts[1], out var length)
                 || length < 0 || length > (prefix.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork ? 32 : 128))
                 throw new InvalidOperationException($"Invalid ForwardedHeaders network '{v}'. Use CIDR notation such as 172.16.0.0/12.");
-            return new AspNetIPNetwork(prefix, length);
+            return new IPNetwork(NetworkAddress(prefix, length), length);
         }).ToArray();
+
+    /// <summary>Clears the host bits, because <see cref="IPNetwork"/> refuses an address such as 203.0.113.77/24.</summary>
+    private static IPAddress NetworkAddress(IPAddress address, int prefixLength)
+    {
+        var bytes = address.GetAddressBytes();
+        for (var index = 0; index < bytes.Length; index++)
+        {
+            var kept = Math.Clamp(prefixLength - index * 8, 0, 8);
+            bytes[index] &= (byte)(0xFF << (8 - kept));
+        }
+        return new IPAddress(bytes);
+    }
 
     /// <summary>Validates configured CORS origins: exact scheme://host[:port] only, no wildcards, no paths.</summary>
     public static string[] NormalizeOrigins(IEnumerable<string> values) => values

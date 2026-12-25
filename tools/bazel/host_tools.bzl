@@ -6,7 +6,7 @@ as a problem and fails only the targets that need it.
 """
 
 _NODE_MAJOR = "22"
-_DOTNET_BAND = "8.0."
+_DOTNET_BAND = "10.0."
 
 def _version(rctx, tool, args):
     result = rctx.execute([tool] + args)
