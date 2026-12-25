@@ -2,11 +2,13 @@
 
 **Status:** Planning only. This plan authorizes no repository creation, source acquisition, cloud provisioning, database startup, deployment, SSH access, or copying of keys, wallets, or OCIDs.
 
+**Web app:** Angular until December 2026, then Next.js. See [decision 1](adr/0001-nextjs-static-export.md).
+
 **Scope:** A source-neutral multilingual search system, initially populated from the owner's English and Spanish NWT EPUBs. The operating target is under USD 100 over 360 days, subject to the exclusions and free-tier conditions in section 7.
 
 ## Executive decision
 
-Build an **Angular SPA on Vercel Hobby**, an **ASP.NET Core Web API plus ingestion and keep-alive workers on OCI A1 Flex in `us-ashburn-1`**, and an **Oracle Autonomous Database 23ai Always Free** primary store. Use **OpenAI `text-embedding-3-large` with `dimensions=1024`** for indexed text and live queries. Index offline through the OpenAI Batch API; embed live cache misses through the standard API. Retrieve bounded Oracle Text and vector candidates and fuse their ranks in SQL.
+Build a **static Next.js web app on Vercel Hobby**, an **ASP.NET Core Web API plus ingestion and keep-alive workers on OCI A1 Flex in `us-ashburn-1`**, and an **Oracle Autonomous Database 23ai Always Free** primary store. Use **OpenAI `text-embedding-3-large` with `dimensions=1024`** for indexed text and live queries. Index offline through the OpenAI Batch API; embed live cache misses through the standard API. Retrieve bounded Oracle Text and vector candidates and fuse their ranks in SQL.
 
 Phase 5 serves audited text with no embeddings or OpenAI key; Phase 6 adds Batch backfill and vector search. The first source is `NwtEpubCorpusAdapter`, producing a versioned `corpus-snapshot.json` per language. Four layers are locked: atomic verses, 3-verse windows at step 1, 5-verse windows at step 2, and source-defined pericope sections with context headers. Stable `BBCCCVVV` identity, full text coverage, checksums, and per-verse JW.org/WOL links are release gates. Never activate a partial index.
 
@@ -24,7 +26,7 @@ Owner's NWT EPUBs -> NwtEpubCorpusAdapter -> corpus-snapshot.json per language
   -> OpenAI Batch API (.jsonl, /v1/embeddings, dimensions=1024)
   -> staged ADB revision -> validation -> atomic active-revision switch
 
-Browser -> Angular SPA on Vercel CDN -> https://api.<domain>
+Browser -> static Next.js pages on Vercel CDN -> https://api.<domain>
   -> Caddy on OCI A1 -> ASP.NET Core Web API
   -> query normalization and guards -> LRU/DB vector cache
   -> OpenAI standard embeddings API on cache miss
@@ -33,7 +35,7 @@ Browser -> Angular SPA on Vercel CDN -> https://api.<domain>
 OCI A1 worker -> daily authenticated SQL keep-alive and alert for ADB
 ```
 
-The Angular SPA uses Vercel's edge CDN, custom domain purchased on Vercel, and automatic HTTPS. Add the `api.<domain>` DNS record in Vercel DNS. Caddy obtains a Let's Encrypt certificate and proxies to the ASP.NET Core API on OCI A1 Flex in `us-ashburn-1`. Expose only intended HTTP/HTTPS entry points. API CORS permits the exact Vercel production origin only; any preview origin requires a deliberate separate allowlist entry. CORS does not replace server-side validation or rate limits. Cloudflare Tunnel is an alternative ingress if direct public routing is unsuitable. An E2 Micro is optional operations capacity, not part of the required topology.
+The web app uses Vercel's edge CDN, custom domain purchased on Vercel, and automatic HTTPS. Add the `api.<domain>` DNS record in Vercel DNS. Caddy obtains a Let's Encrypt certificate and proxies to the ASP.NET Core API on OCI A1 Flex in `us-ashburn-1`. Expose only intended HTTP/HTTPS entry points. API CORS permits the exact Vercel production origin only; any preview origin requires a deliberate separate allowlist entry. CORS does not replace server-side validation or rate limits. Cloudflare Tunnel is an alternative ingress if direct public routing is unsuitable. An E2 Micro is optional operations capacity, not part of the required topology.
 
 The API handles filters, cache lookups, query embedding misses, search, citations, rate limits, spend guards, and health. The ingestion worker extracts, audits, and publishes lexical revisions in Phase 5. Batch jobs and vector activation follow in Phase 6. The A1 keep-alive worker executes and records a real read-only SQL command daily. ADB connections use an mTLS wallet held **outside the repository**, with runtime secret injection and restricted file permissions.
 
@@ -78,7 +80,7 @@ Use `VECTOR(1024, FLOAT32)` with model/dimension checks. Start with exact cosine
 
 ## 7. Hosting and 360-day cost envelope
 
-Vercel Hobby hosts the Angular SPA at $0 **only while use qualifies as personal/non-commercial** ([pricing](https://vercel.com/pricing), [terms](https://vercel.com/legal/terms)). Its custom domain purchase/renewal is paid and variable, so the table excludes it until a domain is chosen. Vercel supplies edge CDN and automatic HTTPS; Caddy supplies Let's Encrypt TLS for `api.<domain>`. Taxes, paid backups/storage, quota overages, and unusual egress are excluded. Commercial use requires a new hosting cost calculation.
+Vercel Hobby hosts the web app at $0 **only while use qualifies as personal/non-commercial** ([pricing](https://vercel.com/pricing), [terms](https://vercel.com/legal/terms)). Its custom domain purchase/renewal is paid and variable, so the table excludes it until a domain is chosen. Vercel supplies edge CDN and automatic HTTPS; Caddy supplies Let's Encrypt TLS for `api.<domain>`. Taxes, paid backups/storage, quota overages, and unusual egress are excluded. Commercial use requires a new hosting cost calculation.
 
 OCI A1 is $0 **only after allowance reconciliation**. The handoff reports a 4 OCPU/24 GB A1 and a recent $0 period, while [Oracle's published Always Free allowance](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) is 1,500 A1 OCPU-hours and 9,000 GB-hours/month, equivalent to 2 OCPU/12 GB continuously over a 30-day month. Continuous 4/24 usage exceeds that published equivalent. Right-size or revise the budget if actual billing confirms an overage. Optional E2 Micro must likewise remain within its allowance.
 
@@ -110,11 +112,11 @@ Earlier drafts considered self-hosted PostgreSQL/pgvector, local BGE-M3/E5 embed
 
 ## 10. Final locked baseline and implementation phases
 
-**Locked baseline:** Angular SPA on Vercel Hobby with a Vercel-purchased custom domain and HTTPS; ASP.NET Core API, ingestion, and ADB keep-alive on OCI `us-ashburn-1` A1 behind Caddy at `api.<domain>`; Oracle ADB 23ai Always Free with `VECTOR(1024, FLOAT32)`, Oracle Text `CONTEXT`/`WORLD_LEXER`, measured HNSW/IVF, and SQL RRF; offline NWT EPUB adapter and four-layer snapshot/index; OpenAI `text-embedding-3-large` 1,024-dimensional Batch indexing and standard live-query embeddings with normalization, LRU/DB cache, IP rate limiting, and hard monthly spend cutoff. Cloudflare Tunnel, E2 Micro, and 1,536 dimensions are optional later variants. Azure remains discarded.
+**Locked baseline:** static Next.js web app on Vercel Hobby with a Vercel-purchased custom domain and HTTPS; ASP.NET Core API, ingestion, and ADB keep-alive on OCI `us-ashburn-1` A1 behind Caddy at `api.<domain>`; Oracle ADB 23ai Always Free with `VECTOR(1024, FLOAT32)`, Oracle Text `CONTEXT`/`WORLD_LEXER`, measured HNSW/IVF, and SQL RRF; offline NWT EPUB adapter and four-layer snapshot/index; OpenAI `text-embedding-3-large` 1,024-dimensional Batch indexing and standard live-query embeddings with normalization, LRU/DB cache, IP rate limiting, and hard monthly spend cutoff. Cloudflare Tunnel, E2 Micro, and 1,536 dimensions are optional later variants. Azure remains discarded.
 
 ### Phase 1 — Repository initialization and scaffolding
 
-- [ ] Initialize the new repository and scaffold Angular SPA, ASP.NET Core API, worker, shared contracts, configuration, and CI.
+- [ ] Initialize the new repository and scaffold the web app, ASP.NET Core API, worker, shared contracts, configuration, and CI.
 - [ ] Define canonical entities, versioned identity/normalization, API contracts, and secret/runtime boundaries.
 - [ ] Establish development fixtures without committing secrets.
 
@@ -139,7 +141,7 @@ Earlier drafts considered self-hosted PostgreSQL/pgvector, local BGE-M3/E5 embed
 ### Phase 5 — Full deployment without embeddings
 
 - [ ] Serve lexical search, citation lookup, and chapter browsing from audited Oracle revisions or local snapshots with an empty `chunk_embedding` table and no OpenAI key.
-- [ ] Build the Angular UI with verse links and a Phase 6 semantic-search notice. Configure the Vercel API URL at build time.
+- [ ] Build the web UI with verse links and a Phase 6 semantic-search notice. Configure the Vercel API URL at build time.
 - [ ] Reconcile OCI A1 allowance; deploy API/worker behind Caddy with the wallet outside the repo, exact-origin CORS, Vercel DNS/domain/SPA, and `api.<domain>` TLS. Keep daily ADB SQL keep-alive and operational monitoring.
 
 Local monitoring: `dotnet run --project src/CorpusLens.Worker -- ops-check --api-health <health-url> [--adb-used-bytes <OCI-used-bytes>] [--ledger <query-ledger-path>]` prints a JSON report with threshold warnings. The Oracle `SELECT 1 FROM DUAL` probe runs only with the existing `CORPUSLENS_ALLOW_ORACLE_CONNECT=yes` gate and configured wallet/connection. Supply a current OCI ADB used-storage reading for the 20 GB comparison; schema segment totals do not measure all ADB storage. Missing storage, spend ledger, or Oracle access is reported as unavailable. The ledger holds query spend reservations, not reconciled OpenAI billing. A production schedule, OCI metric collection, and runtime configuration remain separate.

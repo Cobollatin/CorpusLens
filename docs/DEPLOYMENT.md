@@ -7,7 +7,7 @@
 1. **Gates:** the CI workflow runs every check.
 2. **Builds:** the arm64 API image and the Vercel output are built without credentials.
 3. **API:** the image goes to the host over SSH and replaces only the `api` container. The script waits for the health endpoint, inside the Compose network and then at the public address. If either fails, the earlier image comes back and the release stops.
-4. **Web:** the build is uploaded without a domain. Its own address must serve `/`, `/es` and the right API address before it is promoted, so a failed release never replaces the live site.
+4. **Web:** the build is uploaded without a domain. The build must have both language pages, the redirect from `/`, the right API address and no server function. Its own address must then serve exactly these pages before it is promoted, so a failed release never replaces the live site.
 
 A push to `main` releases both. To choose, run the workflow by hand: `target` is `all`, `api` or `web`, and `mode` is `check` or `deploy`.
 
@@ -39,11 +39,23 @@ To turn it off again, delete the variable.
 | --- | --- | --- |
 | `CORPUSLENS_CD_ENABLED` | `true` | The switch |
 | `API_ORIGIN` | `https://api.example.com` | Public address of the API |
-| `CORPUSLENS_API_BASE_URL` | `https://api.example.com/api/v1` | Compiled into the web app |
+| `CORPUSLENS_API_BASE_URL` | `https://api.example.com/api/v1` | Compiled into the web app, so a change needs a new build |
 | `WEB_ORIGIN` | `https://example.com` | Public address of the web app, also in the API's CORS list |
 | `OCI_DEPLOY_RUNNER` | `corpuslens-deploy` | Label of the runner for the API release |
 
 There is no OpenID Connect sign-in here, and no job asks for an identity token. SSH to the host uses a key, and the Vercel CLI uses a token.
+
+## Private preview
+
+The review of the rights to display the text is still open, so a preview with the real text must stay private. `deploy/preview/compose.yaml` runs the web app and the API on one host and listens on that host only:
+
+```sh
+CORPUSLENS_SNAPSHOTS=<folder with the two snapshots> docker compose -f deploy/preview/compose.yaml up --build --detach
+```
+
+It has no sign-in of its own. Put it behind the sign-in gateway that the other private previews use, and point the gateway at `127.0.0.1:8324` (`CORPUSLENS_PREVIEW_PORT` changes the port). The gateway should pass on `Accept-Language`. Do not open the port to a network. The preview has no database and no OpenAI key, so it searches by words and by reference and says so.
+
+A preview on Vercel is for the pages alone: it calls the public API, which refuses origins that are not in its CORS list.
 
 ## Go back
 

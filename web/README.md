@@ -1,57 +1,51 @@
 # CorpusLens web
 
-The CorpusLens Angular app. This folder is a standalone [Nx](https://nx.dev) workspace with one project, `web`. Its targets are in `project.json`.
+The CorpusLens web app: a static export of the Next.js App Router. This folder is a standalone [Nx](https://nx.dev) workspace with one project, `web`. Its targets are in `project.json`. The reasons are in [decision 1](../docs/adr/0001-nextjs-static-export.md).
 
-Run every command from this folder, after `npm ci`.
+Run every command from this folder, after `npm ci`. Node 22.22 or later is needed.
 
-| Command                | What it does                                                         |
-| ---------------------- | -------------------------------------------------------------------- |
-| `npm start`            | Serves the app at `http://localhost:4200/` and reloads on changes    |
-| `npm run build`        | Writes `public/config.js`, then builds to `dist/web/browser`         |
-| `npm test`             | Runs the unit tests once with Vitest and jsdom                       |
-| `npm run lint`         | Runs ESLint with typescript-eslint and angular-eslint, warnings fail |
-| `npm run typecheck`    | Type-checks the app, its templates and the specs                     |
-| `npm run format`       | Formats the folder with Prettier                                     |
-| `npm run format:check` | Fails if a file is not formatted                                     |
-| `npm run check`        | Runs the format check, lint, typecheck, tests and build, as CI does  |
+| Command                | What it does                                                                |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `npm start`            | Serves the app at `http://localhost:3000/en` and reloads on changes         |
+| `npm run build`        | Writes the site to `out/`                                                   |
+| `npm test`             | Checks that the API types are current, then runs the unit tests with Vitest |
+| `npm run lint`         | Runs ESLint with typed rules, warnings fail                                 |
+| `npm run typecheck`    | Type-checks the app and the tests                                           |
+| `npm run generate`     | Makes the API types again from `openapi/corpuslens.v1.json`                 |
+| `npm run format`       | Formats the folder with Prettier                                            |
+| `npm run format:check` | Fails if a file is not formatted                                            |
+| `npm run check`        | Runs the format check, lint, type check, tests and build, as CI does        |
 
-`CORPUSLENS_API_BASE_URL` sets the API address at build time. It must be an HTTPS address ending in `/api/v1`, or `/api/v1` itself. Nx includes it in the build cache key, so a changed address always gives a new build.
+`CORPUSLENS_API_BASE_URL` sets the API address at build time. It must be an HTTPS address ending in `/api/v1`, or `/api/v1` itself when the site and the API share a host. Nx includes it in the build cache key.
 
-Nx caches results in `.nx/cache`. Add `--skip-nx-cache` to run a target again, for example `npx nx test web --skip-nx-cache`. Nx Cloud and usage analytics are off in `nx.json`.
+Nx caches results in `.nx/cache`. Add `--skip-nx-cache` to run a target again. Nx Cloud and usage analytics are off in `nx.json`.
 
-## Docker gate
+## Layers
 
-`docker compose run --build --rm gate` installs the locked dependencies in the image, then runs `npm run check` as a non-root user with no network access. `Dockerfile` and `compose.yaml` here are only for this check and do not deploy anything.
+| Folder               | Holds                                                             | May use                               |
+| -------------------- | ----------------------------------------------------------------- | ------------------------------------- |
+| `src/domain`         | Languages, queries, passages, the search in the address           | Nothing else                          |
+| `src/infrastructure` | The API client, its generated types and the check of each answer  | `domain`                              |
+| `src/i18n`           | All texts of the interface, in both languages                     | `domain`                              |
+| `src/components/ui`  | shadcn/ui components                                              | `lib`                                 |
+| `src/features`       | The search page and the page frame                                | `domain`, `i18n`, `components`, `lib` |
+| `src/app`            | Routes, theme, fonts, and the place where the API joins the pages | Everything                            |
 
-## Deployment and `vercel.json`
+ESLint refuses an import that goes the other way.
 
-Vercel builds and serves this app. OCI runs only the API and the worker, as described in [deploy/oci](../deploy/oci/README.md), so nothing in this folder is copied to the OCI images.
+## Addresses
 
-`vercel.json` applies when the Vercel project's root directory is `web`. It sets three things:
+`/en` and `/es` are the two pages, and `/` leads to one of them by the browser's language. The search is in the fragment: `/en#q=John+3:16&mode=words&view=both`. `mode` is `both` (left out), `meaning` or `words`. `view=both` shows both languages. A browser does not send the fragment to the site.
 
-- `buildCommand`: `npm run build`, which runs the Nx `web:build` target.
-- `outputDirectory`: `dist/web/browser`. Keep it the same as `outputPath` in `project.json` plus `/browser`.
-- `rewrites`: every path without a matching file serves `index.html`, so `/en` and `/es` load directly.
+## Components
 
-Set `CORPUSLENS_API_BASE_URL` in the Vercel project for the build. The API must also allow the exact Vercel origin through `Cors__AllowedOrigins__0`.
+`components.json` is set up for the shadcn/ui command line tool. The components in `src/components/ui` are the "new-york" ones on Radix, cut down to the parts that the app uses. Colors are CSS variables in `src/app/globals.css`, once for each theme.
 
-## Dependency overrides
+## Docker gates
 
-`package.json` overrides two development tools that Angular 20.3 and Vitest 3 pin to versions with critical advisories:
+- `docker compose run --build --rm gate` installs the locked dependencies in the image, then runs `npm run check` as a non-root user with no network access.
+- `docker compose -f compose.verify.yaml run --build --rm web-e2e`, from the repository root, opens the exported site in Chromium: both languages, both themes, and 360, 390 and 1440 pixels wide. axe has to find nothing. `e2e/server.mjs` applies the redirects and headers of `vercel.json` and answers with the recorded responses in `testing/api/`. Screenshots are written to `test-results/` and not committed.
 
-- `vite` to 7.3.8 or a later 7.3 patch.
-- `tinypool` to 2.1.2 or later.
+## Deployment
 
-Remove both when the app moves to Angular 22.
-
-## Browser verification
-
-The app uses Angular Material and CDK with the existing Angular version. The route language, search request, result links, keyboard shortcuts and light/dark preference remain unchanged. The browser gate exercises both languages, both themes and desktop/phone viewports with synthetic responses. It does not contact the API or search actual content.
-
-Run from the repository root:
-
-```sh
-docker compose -f compose.verify.yaml run --build --rm web-e2e
-```
-
-The browser runs as a normal user with no network. Screenshots are generated by Playwright and are not committed. The Vercel branch deployment setting disables automatic deployment of the UI feature branch; production release remains the separate existing workflow.
+Vercel serves the site when the project's root directory is `web`. `vercel.json` sets the build command, the redirects from `/` and the security headers. Branches under `claude/` do not deploy. The release itself, the switch that keeps it off and the private preview are in [the deployment guide](../docs/DEPLOYMENT.md). The API must allow the exact origin of the site through `Cors__AllowedOrigins__0`.

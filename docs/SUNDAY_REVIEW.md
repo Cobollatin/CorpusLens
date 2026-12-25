@@ -1,5 +1,7 @@
 # Sunday Review RC Checklist (CL-11)
 
+> This checklist is about the release candidate of November 2026, which still had the Angular app and .NET 8.
+
 **Release Candidate Branch:** `feat/sunday-review-rc`  
 **Evaluation Scope:** Offline inspection and automated verification of CorpusLens Sunday Review RC.  
 **Operating Constraints:** Zero live OCI, Oracle DB, or OpenAI calls. No ONNX runtime dependencies in the review RC build. All secrets, EPUBs, snapshots, and wallets strictly externalized.

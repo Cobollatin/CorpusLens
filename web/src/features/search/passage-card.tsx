@@ -34,6 +34,8 @@ export function PassageCard({
   const card = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const match = matchOf(passage);
+  // Then there is nothing to pick out, as in a passage that was asked for by its reference.
+  const allMatch = passage.verses.every(({ isMatch }) => isMatch);
   // With the switch on, each card asks for its chapter only when the reader gets near it.
   const inView = useInView(card, sideBySide);
   const chapter = useChapter(chapterOf(match, other), sideBySide && inView);
@@ -76,7 +78,7 @@ export function PassageCard({
             <VerseRow
               key={verse.id}
               verse={verse}
-              only={passage.verses.length === 1}
+              marked={verse.isMatch && !allMatch}
               other={
                 sideBySide && (
                   <OtherText
@@ -149,16 +151,14 @@ export function PassageCard({
 
 function VerseRow({
   verse,
-  only,
+  marked,
   other,
 }: {
   readonly verse: Verse;
-  readonly only: boolean;
+  readonly marked: boolean;
   readonly other: React.ReactNode;
 }) {
   const { t } = useLanguage();
-  // With one verse there is nothing to pick out.
-  const marked = verse.isMatch && !only;
   return (
     <li
       className={cn(

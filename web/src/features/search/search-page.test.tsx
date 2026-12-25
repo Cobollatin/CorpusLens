@@ -272,6 +272,12 @@ describe('a passage', () => {
     );
   });
 
+  it('picks out no verse when all of them were asked for', async () => {
+    answer = () => json(recorded('search-citation-en'));
+    open('/en#q=John+3:16');
+    expect(await screen.findByText(/God felt such love/)).not.toHaveTextContent(/Best match/);
+  });
+
   it('can be copied with its reference and its link', async () => {
     answer = () => json(recorded('search-citation-en'));
     const user = open('/en#q=John+3:16');
