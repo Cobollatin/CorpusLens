@@ -3,7 +3,7 @@
 ignore_directories([
     ".git",
     ".ralph",
-    "**/.angular",
+    "**/.next",
     "**/.nx",
     "**/.vercel",
     "**/.vs",
@@ -17,4 +17,6 @@ ignore_directories([
     "data/raw",
     "data/snapshots",
     "data/spend",
+    "web/out",
+    "web/test-results",
 ])

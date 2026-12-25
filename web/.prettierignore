@@ -1,9 +1,11 @@
-/.angular
+/.next
 /.nx
+/.vercel
 /coverage
-/dist
-/out-tsc
+/next-env.d.ts
+/openapi
+/out
 /package-lock.json
-/public/config.js
-openapi
-testing/api
+/src/infrastructure/api/schema.ts
+/test-results
+/testing/api

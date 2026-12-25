@@ -13,10 +13,12 @@
     ],
     "production": [
       "default",
-      "!{projectRoot}/**/*.spec.ts",
-      "!{projectRoot}/tsconfig.spec.json",
+      "!{projectRoot}/**/*.test.{ts,tsx}",
+      "!{projectRoot}/**/*.md",
+      "!{projectRoot}/e2e/**/*",
+      "!{projectRoot}/testing/**/*",
       "!{projectRoot}/eslint.config.mjs",
-      "!{projectRoot}/**/*.md"
+      "!{projectRoot}/vitest.config.ts"
     ]
   }
 }

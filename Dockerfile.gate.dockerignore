@@ -7,7 +7,9 @@ data/batch
 data/raw
 data/snapshots
 data/spend
-**/.angular
+**/.next
+**/next-env.d.ts
+web/out
 **/.env*
 !deploy/oci/.env.example
 **/.nx

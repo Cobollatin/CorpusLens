@@ -12,3 +12,6 @@ data/spend
 **/Wallet_*
 **/*wallet*
 **/*.epub
+**/.next
+**/.nx
+web/out

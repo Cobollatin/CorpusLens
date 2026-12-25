@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  --radius: 0.75rem;
+  --background: #f8f6f0;
+  --foreground: #17312e;
+  --card: #fffefb;
+  --card-foreground: #17312e;
+  --popover: #fffefb;
+  --popover-foreground: #17312e;
+  --primary: #1f5247;
+  --primary-foreground: #fbfaf5;
+  --secondary: #e9ece2;
+  --secondary-foreground: #24443d;
+  --muted: #efeee5;
+  --muted-foreground: #53665f;
+  --accent: #e6ebe0;
+  --accent-foreground: #17312e;
+  --destructive: #8e3427;
+  --border: #dddccf;
+  --input: #c4c8ba;
+  --ring: #3d7c6d;
+  --highlight: #f8edcc;
+  --highlight-line: #b5832b;
+  --verse-number: #87602a;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0f1817;
+  --foreground: #e9f0ea;
+  --card: #162220;
+  --card-foreground: #e9f0ea;
+  --popover: #1a2826;
+  --popover-foreground: #e9f0ea;
+  --primary: #a6e0ca;
+  --primary-foreground: #0f241e;
+  --secondary: #22332f;
+  --secondary-foreground: #d5e5dc;
+  --muted: #1c2a27;
+  --muted-foreground: #a3b6ac;
+  --accent: #243733;
+  --accent-foreground: #e9f0ea;
+  --destructive: #ffb4a6;
+  --border: #283a36;
+  --input: #3a504a;
+  --ring: #7fc0aa;
+  --highlight: #332d1b;
+  --highlight-line: #dba94e;
+  --verse-number: #e4bd78;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-literata), ui-serif, Georgia, serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-highlight: var(--highlight);
+  --color-highlight-line: var(--highlight-line);
+  --color-verse-number: var(--verse-number);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply bg-background;
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply text-foreground;
+  }
+  button:not(:disabled),
+  [role='radio']:not(:disabled),
+  [role='switch']:not(:disabled) {
+    cursor: pointer;
+  }
+  /* The form has its own button for this. */
+  input[type='search']::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
